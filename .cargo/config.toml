@@ -1,0 +1,4 @@
+[build]
+jobs = 6
+# every CPU that can run Path of Exile 2 has AVX2
+rustflags = ["-C", "target-cpu=x86-64-v3"]

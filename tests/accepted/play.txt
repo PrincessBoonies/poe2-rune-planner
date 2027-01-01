@@ -1,0 +1,185 @@
+
+[Info] 4 of 7 Remnants read
+9 different runes on the last Remnant: Soul Time Bloodletting Cold Volcanic Moon Rebirth Tidal Toxic
+    #1 Open [-/Sky/-/-/-] crowns 10100 -> Saqawal's Rune of Memory (row 1) adds [Soul + Moon] double []
+    #2 Open [-/-/-/Cyclonic] crowns 100 -> Cyclonic Alloy (row ~3) adds [Tidal] double []
+    #3 Open [-/-/Tidal] crowns 10 -> Expansive Alloy (row 1) adds [Rebirth] double []
+  * LAST #4 Open [-/Cold/-/-/-] crowns 1 -> Courtesan Mannan's Rune of Cruelty (row 1) adds [] double []
+     Bar { x: 1257.8666666666666, y: 81.33333333333333, text: "1  Saqawal's Rune of Memory", last: false, todo: true }
+     Bar { x: 1859.7333333333331, y: 273.3333333333333, text: "2  Cyclonic Alloy", last: false, todo: true }
+     Bar { x: 2024.2666666666667, y: 28.0, text: "3  Expansive Alloy", last: false, todo: true }
+     Bar { x: 2253.866666666667, y: 194.66666666666666, text: "4  LAST: Courtesan Mannan's Rune of Cruelty", last: true, todo: true }
+     Icon { x: 1337.0, y: 672.0, text: "2", last: false }
+     Icon { x: 1379.0, y: 662.0, text: "4", last: true }
+     Icon { x: 1361.0, y: 638.0, text: "3", last: false }
+     Icon { x: 1276.0, y: 646.0, text: "1", last: false }
+
+[Info] 5 of 7 Remnants read
+11 different runes on the last Remnant: Soul Time Bloodletting Cold Volcanic Moon Prismatic Rebirth Tidal Toxic Wisdom
+    #1 Open [-/Sky/-/-/-] crowns 10100 -> Saqawal's Rune of Memory (row 1) adds [Soul + Moon] double []
+    #2 Open [-/-/-/Cyclonic] crowns 100 -> Cyclonic Alloy (row ~3) adds [Tidal] double []
+    #3 Open [-/-/Tidal] crowns 10 -> Expansive Alloy (row 1) adds [Rebirth] double []
+  * LAST #4 Open [-/Cold/-/-/-] crowns 1 -> Courtesan Mannan's Rune of Cruelty (row 1) adds [] double []
+    #5 Open [-/-/-/Arcane/-] crowns 11 -> Masterwork Rune (row ~2) adds [Prismatic + Wisdom] double []
+     Bar { x: 865.8666666666666, y: 764.0, text: "5  Masterwork Rune", last: false, todo: true }
+     Bar { x: 1745.0666666666666, y: 73.33333333333333, text: "2  Cyclonic Alloy", last: false, todo: true }
+     Icon { x: 1249.5724874648292, y: 726.7153136698063, text: "5", last: false }
+     Icon { x: 1329.5724874648292, y: 644.7153136698063, text: "2", last: false }
+     Icon { x: 1371.5724874648292, y: 634.7153136698063, text: "4", last: true }
+     Icon { x: 1353.5724874648292, y: 610.7153136698063, text: "3", last: false }
+     Icon { x: 1268.5724874648292, y: 618.7153136698063, text: "1", last: false }
+
+[Info] 5 of 7 Remnants read
+11 different runes on the last Remnant: Soul Time Bloodletting Cold Volcanic Moon Prismatic Rebirth Tidal Toxic Wisdom
+    #1 Open [-/Sky/-/-/-] crowns 10100 -> Saqawal's Rune of Memory (row 1) adds [Soul + Moon] double []
+    #2 Open [-/-/-/Cyclonic] crowns 100 -> Cyclonic Alloy (row ~3) adds [Tidal] double []
+    #3 Open [-/-/Tidal] crowns 10 -> Expansive Alloy (row 1) adds [Rebirth] double []
+  * LAST #4 Open [-/Cold/-/-/-] crowns 1 -> Courtesan Mannan's Rune of Cruelty (row 1) adds [] double []
+    #5 Open [-/-/-/Arcane/-] crowns 11 -> Masterwork Rune (row ~2) adds [Prismatic + Wisdom] double []
+     Bar { x: 1199.7333333333331, y: 745.3333333333333, text: "2  Cyclonic Alloy", last: false, todo: true }
+     Bar { x: 1501.6, y: 357.3333333333333, text: "3  Expansive Alloy", last: false, todo: true }
+     Bar { x: 1765.8666666666668, y: 621.3333333333333, text: "4  LAST: Courtesan Mannan's Rune of Cruelty", last: true, todo: true }
+     Icon { x: 1192.6545270646577, y: 806.3312357809511, text: "5", last: false }
+     Icon { x: 1272.6545270646577, y: 724.3312357809511, text: "2", last: false }
+     Icon { x: 1314.6545270646577, y: 714.3312357809511, text: "4", last: true }
+     Icon { x: 1296.6545270646577, y: 690.3312357809511, text: "3", last: false }
+     Icon { x: 1211.6545270646577, y: 698.3312357809511, text: "1", last: false }
+     Row { x: 790.0, y: 228.0, text: "◄ pick this on 1" }
+
+[Info] 6 of 7 Remnants read
+13 different runes on the last Remnant: Earth Soul Time Ward Bloodletting Cold Volcanic Moon Prismatic Rebirth Tidal Toxic Wisdom
+    #1 Done [Arcane/Sky/Soul/Time/Moon] crowns 10100 -> Saqawal's Rune of Memory (row ~0) adds [Soul + Moon] double []
+    #2 Open [-/-/-/Cyclonic] crowns 100 -> Cyclonic Alloy (row ~3) adds [Tidal] double []
+    #3 Open [-/-/Tidal] crowns 10 -> Expansive Alloy (row 1) adds [Rebirth] double []
+  * LAST #4 Open [-/Cold/-/-/-] crowns 1 -> Courtesan Mannan's Rune of Cruelty (row 1) adds [] double []
+    #5 Open [-/-/-/Arcane/-] crowns 11 -> Masterwork Rune (row ~2) adds [Prismatic + Wisdom] double []
+    #6 Open [-/Ward/-] crowns 11 -> Thaumaturgic Flux (row 1) adds [Earth + Ward] double []
+     Bar { x: 317.8666666666667, y: 434.66666666666663, text: "1  done", last: false, todo: false }
+     Bar { x: 1051.7333333333331, y: 742.6666666666666, text: "2  Cyclonic Alloy", last: false, todo: true }
+     Bar { x: 1372.2666666666667, y: 353.3333333333333, text: "3  Expansive Alloy", last: false, todo: true }
+     Bar { x: 1623.2, y: 617.3333333333333, text: "4  LAST: Courtesan Mannan's Rune of Cruelty", last: true, todo: true }
+     Bar { x: 2414.6666666666665, y: 233.33333333333331, text: "6  Thaumaturgic Flux", last: false, todo: true }
+     Icon { x: 1182.1381691610475, y: 806.3613624840041, text: "5", last: false }
+     Icon { x: 1262.1381691610475, y: 724.3613624840041, text: "2", last: false }
+     Icon { x: 1377.1381691610475, y: 678.3613624840041, text: "6", last: false }
+     Icon { x: 1304.1381691610475, y: 714.3613624840041, text: "4", last: true }
+     Icon { x: 1286.1381691610475, y: 690.3613624840041, text: "3", last: false }
+     Icon { x: 1201.1381691610475, y: 698.3613624840041, text: "1", last: false }
+
+[Info] 6 of 7 Remnants read
+13 different runes on the last Remnant: Earth Soul Time Ward Adaptive Cold Cyclonic Moon Prismatic Rebirth Tempest Tidal Wisdom
+    #1 Done [Arcane/Sky/Soul/Time/Moon] crowns 10100 -> Saqawal's Rune of Memory (row ~0) adds [Soul + Moon] double []
+    #2 Open [-/-/-/Cyclonic] crowns 100 -> Greater Jeweller's Orb (row ~2) adds [Adaptive] double []
+    #3 Open [-/-/Tidal] crowns 10 -> Expansive Alloy (row 1) adds [Rebirth] double []
+  * LAST #4 Done [Tidal/Cold/Cyclonic/Time/Tempest] crowns 1 -> Lady Hestra's Rune of Winter (row ~0) adds [] double []
+    #5 Open [-/-/-/Arcane/-] crowns 11 -> Masterwork Rune (row ~2) adds [Prismatic + Wisdom] double []
+    #6 Open [-/Ward/-] crowns 11 -> Thaumaturgic Flux (row 1) adds [Earth + Ward] double []
+     Bar { x: 337.8666666666667, y: 424.0, text: "1  done", last: false, todo: false }
+     Bar { x: 1071.7333333333331, y: 730.6666666666666, text: "2  Greater Jeweller's Orb", last: false, todo: true }
+     Bar { x: 1389.6, y: 345.3333333333333, text: "3  Expansive Alloy", last: false, todo: true }
+     Bar { x: 1641.8666666666668, y: 605.3333333333333, text: "4  LAST", last: true, todo: false }
+     Bar { x: 2426.6666666666665, y: 225.33333333333331, text: "6  Thaumaturgic Flux", last: false, todo: true }
+     Icon { x: 1183.3136765057623, y: 805.5201254051451, text: "5", last: false }
+     Icon { x: 1263.3136765057623, y: 723.5201254051451, text: "2", last: false }
+     Icon { x: 1378.3136765057623, y: 677.5201254051451, text: "6", last: false }
+     Icon { x: 1305.3136765057623, y: 713.5201254051451, text: "4", last: true }
+     Icon { x: 1287.3136765057623, y: 689.5201254051451, text: "3", last: false }
+     Icon { x: 1202.3136765057623, y: 697.5201254051451, text: "1", last: false }
+
+[Info] 6 of 7 Remnants read
+13 different runes on the last Remnant: Soul Time Ward Adaptive Cold Cyclonic Lightning Moon Prismatic Tempest Tidal Toxic Wisdom
+    #1 Done [Arcane/Sky/Soul/Time/Moon] crowns 10100 -> Saqawal's Rune of Memory (row ~0) adds [Soul + Moon] double []
+    #2 Open [-/-/-/Cyclonic] crowns 100 -> Greater Jeweller's Orb (row ~2) adds [Adaptive] double []
+    #3 Done [Prismatic/Toxic/Tidal] crowns 10 -> Glassblower's Bauble x2 (row ~0) adds [Toxic] double []
+  * LAST #4 Done [Tidal/Cold/Cyclonic/Time/Tempest] crowns 1 -> Lady Hestra's Rune of Winter (row ~0) adds [] double []
+    #5 Open [-/-/-/Arcane/-] crowns 11 -> Masterwork Rune (row ~2) adds [Prismatic + Wisdom] double []
+    #6 Done [Lightning/Ward/Electrocuting] crowns 11 -> Warding Rune of Reinforcement (row ~0) adds [Ward + Lightning] double []
+     Bar { x: 454.4, y: 901.3333333333333, text: "2  Greater Jeweller's Orb", last: false, todo: true }
+     Bar { x: 866.9333333333334, y: 473.3333333333333, text: "3  done", last: false, todo: false }
+     Bar { x: 1080.5333333333333, y: 762.6666666666666, text: "4  LAST", last: true, todo: false }
+     Bar { x: 1978.9333333333334, y: 342.66666666666663, text: "6  done", last: false, todo: false }
+     Icon { x: 1141.7731423856887, y: 818.0, text: "5", last: false }
+     Icon { x: 1221.7731423856887, y: 736.0, text: "2", last: false }
+     Icon { x: 1336.7731423856887, y: 690.0, text: "6", last: false }
+     Icon { x: 1263.7731423856887, y: 726.0, text: "4", last: true }
+     Icon { x: 1245.7731423856887, y: 702.0, text: "3", last: false }
+     Icon { x: 1160.7731423856887, y: 710.0, text: "1", last: false }
+
+[Info] 6 of 7 Remnants read
+11 different runes on the last Remnant: Soul Time Adaptive Cold Cyclonic Moon Prismatic Tempest Tidal Toxic Wisdom
+    #1 Done [Arcane/Sky/Soul/Time/Moon] crowns 10100 -> Saqawal's Rune of Memory (row ~0) adds [Soul + Moon] double []
+    #2 Open [-/-/-/Cyclonic] crowns 100 -> Greater Jeweller's Orb (row ~2) adds [Adaptive] double []
+    #3 Done [Prismatic/Toxic/Tidal] crowns 10 -> Glassblower's Bauble x2 (row ~0) adds [Toxic] double []
+  * LAST #4 Done [Tidal/Cold/Cyclonic/Time/Tempest] crowns 1 -> Lady Hestra's Rune of Winter (row ~0) adds [] double []
+    #5 Open [-/-/-/Arcane/-] crowns 11 -> Masterwork Rune (row ~2) adds [Prismatic + Wisdom] double []
+    #6 Done replaced [Death/Tidal/Soul/Time/Rage] crowns 1100 -> Craiceann's Rune of Recovery (row ~0) adds [] double [Soul + Time]
+     Bar { x: 454.4, y: 901.3333333333333, text: "2  Greater Jeweller's Orb", last: false, todo: true }
+     Bar { x: 866.9333333333334, y: 473.3333333333333, text: "3  done", last: false, todo: false }
+     Bar { x: 1080.5333333333333, y: 762.6666666666666, text: "4  LAST", last: true, todo: false }
+     Bar { x: 1977.8666666666668, y: 341.3333333333333, text: "6  done", last: false, todo: false }
+     Icon { x: 1142.1765754936885, y: 817.7132218840181, text: "5", last: false }
+     Icon { x: 1222.1765754936885, y: 735.7132218840181, text: "2", last: false }
+     Icon { x: 1337.1765754936885, y: 689.7132218840181, text: "6", last: false }
+     Icon { x: 1264.1765754936885, y: 725.7132218840181, text: "4", last: true }
+     Icon { x: 1246.1765754936885, y: 701.7132218840181, text: "3", last: false }
+     Icon { x: 1161.1765754936885, y: 709.7132218840181, text: "1", last: false }
+
+[Info] 6 of 7 Remnants read
+11 different runes on the last Remnant: Soul Time Adaptive Cold Cyclonic Lightning Moon Prismatic Tempest Tidal Wisdom
+    #1 Done [Arcane/Sky/Soul/Time/Moon] crowns 10100 -> Saqawal's Rune of Memory (row ~0) adds [Soul + Moon] double []
+    #2 Open [-/-/-/Cyclonic] crowns 100 -> Greater Jeweller's Orb (row ~2) adds [Adaptive] double []
+    #3 Done replaced [Lightning/Ward/Electrocuting] crowns 1 -> Warding Rune of Reinforcement (row ~0) adds [Lightning] double []
+  * LAST #4 Done [Tidal/Cold/Cyclonic/Time/Tempest] crowns 1 -> Lady Hestra's Rune of Winter (row ~0) adds [] double []
+    #5 Open [-/-/-/Arcane/-] crowns 11 -> Masterwork Rune (row ~2) adds [Prismatic + Wisdom] double []
+    #6 Done replaced [Death/Tidal/Soul/Time/Rage] crowns 1100 -> Craiceann's Rune of Recovery (row ~0) adds [] double [Soul + Time]
+     Bar { x: 315.20000000000005, y: 436.0, text: "1  done", last: false, todo: false }
+     Bar { x: 1049.0666666666666, y: 741.3333333333333, text: "2  Greater Jeweller's Orb", last: false, todo: true }
+     Bar { x: 1369.6, y: 352.0, text: "3  done", last: false, todo: false }
+     Bar { x: 1621.8666666666668, y: 616.0, text: "4  LAST", last: true, todo: false }
+     Bar { x: 2377.6, y: 232.66666666666666, text: "6  done", last: false, todo: false }
+     Icon { x: 1182.0, y: 806.3743670760107, text: "5", last: false }
+     Icon { x: 1262.0, y: 724.3743670760107, text: "2", last: false }
+     Icon { x: 1377.0, y: 678.3743670760107, text: "6", last: false }
+     Icon { x: 1304.0, y: 714.3743670760107, text: "4", last: true }
+     Icon { x: 1286.0, y: 690.3743670760107, text: "3", last: false }
+     Icon { x: 1201.0, y: 698.3743670760107, text: "1", last: false }
+
+[Good] All 7 Remnants read
+13 different runes on the last Remnant: Sky Soul Time Ward Adaptive Arcane Cold Lightning Moon Prismatic Rebirth Tidal Wisdom
+    #1 Done [Arcane/Sky/Soul/Time/Moon] crowns 10100 -> Saqawal's Rune of Memory (row ~0) adds [Soul + Moon] double []
+    #2 Open [-/-/-/Cyclonic] crowns 100 -> Greater Jeweller's Orb (row ~2) adds [Adaptive] double []
+    #3 Done replaced [Lightning/Ward/Electrocuting] crowns 1 -> Warding Rune of Reinforcement (row ~0) adds [Lightning] double []
+    #4 Done [Tidal/Cold/Cyclonic/Time/Tempest] crowns 1 -> Lady Hestra's Rune of Winter (row ~0) adds [Tidal] double []
+  * LAST #5 Open [-/-/-/Arcane/-] crowns 11 -> Masterwork Rune (row ~2) adds [] double []
+    #6 Done replaced [Death/Tidal/Soul/Time/Rage] crowns 1100 -> Craiceann's Rune of Recovery (row ~0) adds [Time] double [Soul]
+    #7 Done [Cold/Ward/Electrocuting] crowns 11 -> Warding Rune of Courage (row ~0) adds [Ward + Cold] double []
+     Bar { x: 195.20000000000005, y: 141.33333333333331, text: "4  done", last: false, todo: false }
+     Bar { x: 1412.2666666666667, y: 605.3333333333333, text: "7  done", last: false, todo: false }
+     Icon { x: 1059.1848081123362, y: 759.8246466639549, text: "5", last: true }
+     Icon { x: 1139.1848081123362, y: 677.8246466639549, text: "2", last: false }
+     Icon { x: 1254.1848081123362, y: 631.8246466639549, text: "6", last: false }
+     Icon { x: 1181.1848081123362, y: 667.8246466639549, text: "4", last: false }
+     Icon { x: 1163.1848081123362, y: 643.8246466639549, text: "3", last: false }
+     Icon { x: 1289.1848081123362, y: 713.8246466639549, text: "7", last: false }
+     Icon { x: 1078.1848081123362, y: 651.8246466639549, text: "1", last: false }
+
+[Good] All 7 Remnants read
+12 different runes on the last Remnant: Sky Soul Time Adaptive Arcane Volcanic Lightning Moon Prismatic Rebirth Tidal Wisdom
+    #1 Done [Arcane/Sky/Soul/Time/Moon] crowns 10100 -> Saqawal's Rune of Memory (row ~0) adds [Soul + Moon] double []
+    #2 Open [-/-/-/Cyclonic] crowns 100 -> Greater Jeweller's Orb (row ~2) adds [Adaptive] double []
+    #3 Done replaced [Lightning/Ward/Electrocuting] crowns 1 -> Warding Rune of Reinforcement (row ~0) adds [Lightning] double []
+    #4 Done [Tidal/Cold/Cyclonic/Time/Tempest] crowns 1 -> Lady Hestra's Rune of Winter (row ~0) adds [Tidal] double []
+  * LAST #5 Open [-/-/-/Arcane/-] crowns 11 -> Masterwork Rune (row ~2) adds [] double []
+    #6 Done replaced [Death/Tidal/Soul/Time/Rage] crowns 1100 -> Craiceann's Rune of Recovery (row ~0) adds [Time] double [Soul]
+    #7 Done replaced [Prismatic/Soul/Vision/Volcanic] crowns 1000 -> Gemcutter's Prism x3 (row ~0) adds [Volcanic] double []
+     Bar { x: 195.20000000000005, y: 141.33333333333331, text: "4  done", last: false, todo: false }
+     Bar { x: 1411.7333333333331, y: 605.3333333333333, text: "7  done", last: false, todo: false }
+     Icon { x: 1059.39224908083, y: 759.7721326260707, text: "5", last: true }
+     Icon { x: 1139.39224908083, y: 677.7721326260707, text: "2", last: false }
+     Icon { x: 1254.39224908083, y: 631.7721326260707, text: "6", last: false }
+     Icon { x: 1181.39224908083, y: 667.7721326260707, text: "4", last: false }
+     Icon { x: 1163.39224908083, y: 643.7721326260707, text: "3", last: false }
+     Icon { x: 1289.39224908083, y: 713.7721326260707, text: "7", last: false }
+     Icon { x: 1078.39224908083, y: 651.7721326260707, text: "1", last: false }
+
+not unlocked: Unique Ring, Ancient Rune of Retaliation

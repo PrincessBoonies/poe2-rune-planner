@@ -1,0 +1,323 @@
+Aldur's Legacy	218	Celestial/Wisdom/Power/Prismatic/Fire/Death/Earth/Protective/Time/Bond
+Medved's Boon		Rage/Wisdom/Power/Prismatic/Rage/Volcanic/Life/Protective/Time/Bond
+Uhtred's Boon		Ward/Wisdom/Power/Prismatic/Lightning/Soul/Arcane/Protective/Time/Bond
+Vorana's Boon		Death/Wisdom/Power/Prismatic/Toxic/Moon/Tidal/Protective/Time/Bond
+Olroth's Boon		Oath/Wisdom/Power/Prismatic/Cold/Rebirth/Adaptive/Protective/Time/Bond
+Mirror of Kalandra	3304	Power/Opulent/Time/Oath/Death/Soul/Bond/Earth/Stone
+Hinekora's Lock	610	Opulent/Power/Ward/Rebirth/Bond/Life/Time/Death/Bond
+Perfect Chaos Orb x3	12.2	Adaptive/Sky/Oath/Rage/Earth/Power/Tempest/Life/Volcanic
+Perfect Exalted Orb x3	7.82	Adaptive/Life/Soul/Stone/Bond/Oath/Power/Death/Toxic
+Divine Orb x10	160	Death/Soul/Power/Life/Vision/Celestial/Toxic/Prismatic/Tidal
+Orb of Annulment x3	1.43	Cyclonic/Arcane/Vision/Rebirth/Cyclonic/Lightning/Prismatic/Electrocuting/Power
+Orb of Chance x3	1.53	Celestial/Opulent/Moon/Ward/Earth/Protective/Prismatic/Rebirth/Fire
+Very Rare Unique item		Celestial/Wisdom/Moon/Power/Earth/Protective/Prismatic/Rebirth/Fire
+Perfect Flux	30.6	Wisdom/Opulent/Oath/Life/Power/Time/Celestial/Lightning
+Perfect Regal Orb x3	2.81	Tempest/Toxic/Soul/Moon/Adaptive/Rebirth/Opulent/Power
+Perfect Orb of Transmutation x3	1.93	Adaptive/Death/Opulent/Tempest/Time/Life/Moon/Cold
+Perfect Orb of Augmentation x3	0.616	Adaptive/Time/Opulent/Fire/Time/Vision/Bloodletting/Rebirth
+Serle's Triumph	13	Wisdom/Momentum/Protective/Moon/Power/Oath/Sky/Tidal
+Uhtred's Sidereus	9.39	Time/Bond/Moon/Cyclonic/Power/Volcanic/Opulent/Cold
+Medved's Tending	2.2	Earth/Bond/Protective/Prismatic/Power/Life/Opulent/Adaptive
+Kolr's Hunt	8.41	Momentum/Bond/Sky/Tempest/Power/Rage/Opulent/Moon
+Thrud's Might	10.4	Tempest/Bond/Earth/Death/Power/Ward/Opulent/Rebirth
+Katla's Gloom	8.98	Toxic/Bond/Death/Rebirth/Power/Vision/Opulent/Celestial
+Vorana's Carnage	3.03	Rage/Bond/Cold/Fire/Power/Bloodletting/Opulent/Stone
+The Runefather's Alloy	2.39	Ward/Rebirth/Time/Cold/Power/Prismatic/Moon/Wisdom
+The Runebinder's Alloy	3.11	Ward/Rebirth/Soul/Cyclonic/Power/Lightning/Bloodletting/Wisdom
+Cadigan's Epiphany	12.7	Wisdom/Sky/Oath/Protective/Power/Soul/Bloodletting
+Betrayal of Aldur	1.72	Soul/Toxic/Bond/Death/Power/Wisdom/Volcanic
+Astrid's Creativity	34.7	Wisdom/Arcane/Time/Adaptive/Power/Volcanic/Death
+Ire of Aldur	2.7	Soul/Lightning/Electrocuting/Sky/Power/Wisdom/Celestial
+Passion of Aldur	5.01	Soul/Fire/Rage/Life/Power/Wisdom/Earth
+Breath of Aldur	2.32	Soul/Cold/Cyclonic/Tidal/Power/Wisdom/Bond
+Transcendent Alloy	4.46	Sky/Rebirth/Momentum/Rage/Power/Electrocuting/Death
+Celestial Alloy	12.6	Earth/Rebirth/Celestial/Adaptive/Power/Soul/Cyclonic
+Orb of Annulment x2	0.954	Cyclonic/Arcane/Vision/Rebirth/Cyclonic/Lightning/Power
+Aldur's Saga		Wisdom/Vision/Life/Ward/Power/Arcane/Time
+Chaos Orb x10	0.626	Wisdom/Vision/Rebirth/Rage/Power/Arcane/Adaptive
+Thaumaturgic Flux (Level 20)	12.4	Momentum/Earth/Ward/Stone/Arcane/Oath
+Orb of Annulment	0.477	Cyclonic/Momentum/Rebirth/Time/Moon/Vision
+Orb of Chance x2	1.02	Celestial/Soul/Bloodletting/Rage/Sky/Tempest
+Sovereign Alloy	2.81	Adaptive/Rebirth/Moon/Toxic/Power/Oath
+Perfect Chaos Orb	4.06	Adaptive/Celestial/Oath/Power/Opulent/Celestial
+Divine Orb x3	47.9	Death/Soul/Power/Life/Vision/Celestial
+Uncut Skill Gem (Level 20)	57.1	Momentum/Fire/Death/Wisdom/Protective/Soul
+Uncut Spirit Gem (Level 20)	56.4	Momentum/Arcane/Soul/Wisdom/Prismatic/Oath
+Void Flux	3.05	Toxic/Time/Adaptive/Soul/Power/Death
+Perfect Exalted Orb	2.61	Adaptive/Life/Earth/Power/Opulent/Oath
+Farrul's Rune of the Chase	2.95	Time/Bloodletting/Cyclonic/Wisdom/Death/Oath
+Hedgewitch Assandra's Rune of Wisdom	2.83	Time/Ward/Arcane/Wisdom/Sky/Oath
+Countess Seske's Rune of Archery	1.33	Time/Tempest/Sky/Wisdom/Ward/Oath
+Crackling Flux	1.39	Lightning/Celestial/Prismatic/Electrocuting/Oath/Tempest
+Blazing Flux	1.46	Fire/Earth/Prismatic/Soul/Rage/Rebirth
+Chilling Flux	1.53	Cold/Cyclonic/Prismatic/Death/Tidal/Moon
+Rain of Blades (Level 20)		Tempest/Sky/Ward/Arcane/Stone/Rage
+Wardbound Minions (Level 20)		Rebirth/Sky/Toxic/Protective/Oath/Ward
+Voltaic Barrier (Level 20)		Protective/Sky/Earth/Stone/Death/Ward
+Hollow Shell (Level 20)		Arcane/Sky/Bloodletting/Prismatic/Life/Ward
+Explosive Transmutation (Level 20)		Volcanic/Sky/Fire/Volcanic/Bond/Ward
+Animus Splinters (Level 20)		Bloodletting/Sky/Adaptive/Rage/Soul/Ward
+Olroth's Saga	10.1	Tempest/Vision/Time/Celestial/Wisdom/Power
+Vorana's Saga	1.34	Moon/Vision/Bond/Time/Wisdom/Toxic
+Uhtred's Saga	10.8	Ward/Vision/Stone/Arcane/Wisdom/Time
+Medved's Saga	8.04	Rage/Vision/Bloodletting/Moon/Time/Wisdom
+Greater Regal Orb x3	0.353	Oath/Cyclonic/Momentum/Moon/Opulent/Bloodletting
+Greater Chaos Orb x3	8.74	Oath/Ward/Rage/Volcanic/Opulent/Time
+Greater Exalted Orb (Level 20) x3	0.658	Oath/Arcane/Bond/Electrocuting/Opulent/Prismatic
+Skyfall (Level 20)		Tempest/Celestial/Protective/Ward/Wisdom/Oath
+Triskelion Cascade (Level 20)		Arcane/Celestial/Stone/Ward/Wisdom/Bond
+Runic Reprieve (Level 20)		Bloodletting/Prismatic/Rebirth/Ward/Wisdom/Soul
+Leylines (Level 20)		Arcane/Celestial/Rebirth/Ward/Wisdom/Life
+Animus Exchange (Level 20)		Arcane/Prismatic/Electrocuting/Ward/Wisdom/Oath
+Thaumaturgic Flux (Level 19)	1.72	Momentum/Earth/Ward/Bloodletting/Arcane
+Divine Orb x2	32	Death/Soul/Power/Life/Vision
+Thane Girt's Rune of Wildness	3.18	Rage/Bond/Rage/Time/Volcanic
+Courtesan Mannan's Rune of Cruelty	10.9	Bloodletting/Cold/Toxic/Time/Volcanic
+Saqawal's Rune of Memory	4.75	Arcane/Sky/Soul/Time/Moon
+Thane Grannell's Rune of Mastery	4.99	Electrocuting/Bond/Tidal/Time/Prismatic
+Perfect Orb of Transmutation	0.645	Adaptive/Death/Sky/Oath/Celestial
+Perfect Orb of Augmentation	0.205	Adaptive/Time/Sky/Tidal/Rebirth
+Farrul's Rune of Grace	1.21	Momentum/Bloodletting/Adaptive/Time/Life
+Fenumus' Rune of Agony	12.5	Volcanic/Toxic/Adaptive/Time/Vision
+Saqawal's Rune of the Sky	1.39	Rebirth/Sky/Bloodletting/Time/Volcanic
+The Greatwolf's Rune of Willpower	10.5	Tidal/Rage/Toxic/Time/Momentum
+The Greatwolf's Rune of Claws	6.46	Bloodletting/Rage/Momentum/Time/Toxic
+Thane Leld's Rune of Spring	1.67	Lightning/Bond/Volcanic/Time/Electrocuting
+Lady Hestra's Rune of Winter	1.76	Tidal/Cold/Cyclonic/Time/Tempest
+Thane Myrk's Rune of Summer	1.1	Fire/Bond/Rage/Time/Death
+Fenumus' Rune of Draining	8.32	Death/Toxic/Cold/Time/Arcane
+Fenumus' Rune of Spinning	7.8	Momentum/Toxic/Tempest/Time/Protective
+Craiceann's Rune of Recovery	1.58	Death/Tidal/Soul/Time/Rage
+Farrul's Rune of the Hunt	10.9	Vision/Bloodletting/Bond/Time/Rage
+Saqawal's Rune of Erosion	7.36	Rebirth/Sky/Vision/Time/Toxic
+Craiceann's Rune of Warding	15.9	Life/Tidal/Cold/Time/Ward
+Chaos Orb x3	0.188	Adaptive/Oath/Death/Rebirth/Tempest
+Mystic Alloy	8.57	Adaptive/Rebirth/Time/Arcane/Electrocuting
+Masterwork Rune	11.4	Prismatic/Wisdom/Sky/Arcane/Rebirth
+Prismatic Alloy	1.03	Prismatic/Rebirth/Adaptive/Opulent/Bond
+Perfect Jeweller's Orb	4.98	Prismatic/Adaptive/Death/Life/Volcanic
+Rare Unique Item		Celestial/Wisdom/Protective/Rage/Bond
+Orb of Chance	0.511	Celestial/Time/Rage/Bloodletting/Rebirth
+Verisium Manifestations (Level 20)		Rebirth/Lightning/Ward/Cold/Soul
+Powered by Verisium (Level 20)		Arcane/Earth/Ward/Vision/Soul
+Remnants of Kalguur (Level 20)		Sky/Tempest/Ward/Lightning/Soul
+Grim Pillars (Level 20)		Volcanic/Earth/Ward/Momentum/Soul
+Bitter Dead (Level 20)		Rebirth/Prismatic/Ward/Toxic/Soul
+Conductive Runes (Level 20)		Cyclonic/Lightning/Vision/Vision/Life
+Repulsion (Level 20)		Cyclonic/Earth/Protective/Lightning/Life
+Frostflame Nova (Level 20)		Cyclonic/Lightning/Fire/Momentum/Life
+Fragments Of The Past (Level 20)		Cyclonic/Tempest/Lightning/Toxic/Life
+Eternal March (Level 20)		Cyclonic/Prismatic/Protective/Rebirth/Life
+Detonate Living (Level 20)		Cyclonic/Volcanic/Celestial/Fire/Life
+Greater Orb of Transmutation x3	0.572	Volcanic/Fire/Cold/Adaptive/Bond
+Greater Orb of Augmentation x3	0.058	Rebirth/Arcane/Electrocuting/Adaptive/Bond
+Warding Rune of Hollowing	0.951	Ward/Lightning/Soul/Stone/Arcane
+Warding Rune of Bodyguards	3.89	Ward/Protective/Oath/Stone/Prismatic
+Warding Rune of Equinox	2.13	Ward/Tempest/Protective/Stone/Bloodletting
+Warding Rune of Obsession	0.947	Ward/Life/Rage/Stone/Fire
+Warding Rune of Armature	2.62	Ward/Volcanic/Bond/Stone/Vision
+5x Random Currency		Adaptive/Opulent/Death/Tempest/Tidal
+Uncut Skill Gem (Level 19)	0.909	Momentum/Fire/Electrocuting/Cold/Prismatic
+Uncut Spirit Gem (Level 19)	2.78	Momentum/Arcane/Prismatic/Life/Tidal
+Divine Orb	16	Death/Soul/Power/Life
+Greater Chaos Orb	2.91	Oath/Electrocuting/Rage/Volcanic
+Greater Exalted Orb	0.219	Oath/Arcane/Bond/Prismatic
+Greater Regal Orb	0.118	Oath/Cyclonic/Life/Moon
+Unique Ring		Celestial/Sky/Cold/Wisdom
+Unique Belt		Celestial/Bond/Ward/Wisdom
+Unique Amulet		Celestial/Cold/Fire/Wisdom
+Ancient Rune of Witchcraft	6.55	Arcane/Bloodletting/Celestial/Opulent
+Ancient Rune of Decay	0.811	Toxic/Adaptive/Arcane/Opulent
+Ancient Rune of Discovery	3.43	Toxic/Celestial/Sky/Opulent
+Ancient Rune of Control	0.467	Earth/Adaptive/Moon/Opulent
+Ancient Rune of Prowess	0.449	Sky/Momentum/Arcane/Opulent
+Ancient Rune of Shattering	3.56	Toxic/Tidal/Lightning/Opulent
+Ancient Rune of the Titan	1.92	Toxic/Bloodletting/Rage/Opulent
+Rune of Confrontation	0.971	Sky/Tidal/Electrocuting/Tempest
+Rune of Vital Flame	0.72	Volcanic/Lightning/Earth/Tempest
+Ancient Rune of Mechanism	2.52	Toxic/Lightning/Fire/Arcane
+Ancient Rune of Blades	1.1	Volcanic/Cyclonic/Stone/Rage
+Ancient Rune of Extraction	4.18	Volcanic/Bloodletting/Ward/Earth
+Ancient Rune of Dueling	3.91	Volcanic/Earth/Stone/Opulent
+Ancient Rune of Retaliation	4.05	Volcanic/Sky/Momentum/Opulent
+Ancient Rune of Detonation	1.55	Toxic/Adaptive/Tempest/Opulent
+Ancient Rune of Animosity	1	Volcanic/Momentum/Rage/Opulent
+Ancient Rune of the Horde	3.24	Volcanic/Bloodletting/Momentum/Opulent
+Ancient Rune of Splinters	3.71	Moon/Tempest/Lightning/Opulent
+Rune of Reach	19	Arcane/Momentum/Lightning/Vision
+Rune of Consistency	2.43	Sky/Cyclonic/Momentum/Vision
+Rune of the Blossom	10.4	Moon/Cyclonic/Lightning/Protective
+Rune of the Prism	3.78	Sky/Electrocuting/Fire/Protective
+Rune of Foundations	3.65	Arcane/Cyclonic/Fire/Protective
+Rune of Accumulation	9.71	Earth/Cyclonic/Fire/Moon
+Rune of Renown	3.74	Arcane/Electrocuting/Fire/Life
+Rune of Culmination	3.38	Moon/Prismatic/Cold/Life
+Rune of Liberation	17.9	Earth/Cyclonic/Cold/Life
+Rune of the Hunt	16.3	Earth/Electrocuting/Cold/Volcanic
+Rune of Vitality	6.27	Moon/Electrocuting/Cold/Adaptive
+Unique Jewellery		Toxic/Moon/Wisdom/Cyclonic
+Swift Alloy	5.78	Adaptive/Rebirth/Soul/Fire
+Greater Jeweller's Orb	1.55	Prismatic/Oath/Adaptive/Cyclonic
+Cyclonic Alloy	6.24	Rage/Rebirth/Tidal/Cyclonic
+Chaos Orb x2	0.125	Adaptive/Oath/Fire/Rebirth
+Orb of Alchemy x3	0.142	Adaptive/Moon/Tidal/Electrocuting
+Warding Rune of Symbiosis	0.892	Tempest/Ward/Life/Stone
+Warding Rune of Salvaging	1.95	Cyclonic/Ward/Moon/Stone
+Warding Rune of Annihilation	4.31	Vision/Ward/Electrocuting/Stone
+Warding Rune of Heart	7.52	Electrocuting/Ward/Vision/Stone
+Warding Rune of Glancing	1.24	Tidal/Ward/Protective/Stone
+Warding Rune of Stability	1	Cold/Ward/Arcane/Stone
+Gemcutter's Prism x3	0.567	Prismatic/Soul/Vision/Volcanic
+Glassblower's Bauble x3	0.395	Prismatic/Toxic/Tidal/Volcanic
+Exalted Orb x3	0.008	Adaptive/Moon/Soul/Cyclonic
+Unique Sword		Celestial/Rage/Wisdom/Bloodletting
+Unique Wand		Celestial/Arcane/Wisdom/Momentum
+Unique Two Hand Mace		Celestial/Rage/Wisdom/Tidal
+Unique Talisman		Celestial/Rage/Wisdom/Bloodletting
+Unique Staff		Celestial/Arcane/Wisdom/Momentum
+Unique Spear		Celestial/Rage/Wisdom/Momentum
+Unique Shield		Celestial/Protective/Wisdom/Prismatic
+Unique Sceptre		Celestial/Protective/Wisdom/Arcane
+Unique Quiver		Celestial/Protective/Wisdom/Rage
+Unique Quarterstaff		Celestial/Rage/Wisdom/Adaptive
+Unique One Hand Mace		Celestial/Rage/Wisdom/Arcane
+Unique Focus		Celestial/Protective/Wisdom/Arcane
+Unique Crossbow		Celestial/Electrocuting/Wisdom/Momentum
+Unique Bow		Celestial/Vision/Wisdom/Momentum
+Healing Runes		Electrocuting/Prismatic/Protective/Ward
+Skyfall		Tempest/Celestial/Protective/Ward
+Triskelion Cascade		Cold/Celestial/Stone/Ward
+Runic Reprieve		Bloodletting/Prismatic/Rebirth/Ward
+Leylines		Lightning/Celestial/Rebirth/Ward
+Animus Exchange		Cyclonic/Prismatic/Electrocuting/Ward
+Thaumaturgic Flux (Level 18)	0.945	Earth/Ward/Stone
+Thaumaturgic Flux (Level 17)	1.37	Earth/Ward/Stone
+Thaumaturgic Flux (Level 16)	0.936	Earth/Ward/Stone
+Thaumaturgic Flux (Level 15)	7.27	Earth/Ward/Stone
+Thaumaturgic Flux (Level 14)		Earth/Ward/Stone
+Thaumaturgic Flux (Level 13)	5.75	Earth/Ward/Stone
+Thaumaturgic Flux (Level 12)		Earth/Ward/Stone
+Thaumaturgic Flux (Level 11)		Earth/Ward/Stone
+Thaumaturgic Flux (Level 10)		Earth/Ward/Stone
+Thaumaturgic Flux (Level 9)		Earth/Ward/Stone
+Thaumaturgic Flux (Level 8)		Earth/Ward/Stone
+Thaumaturgic Flux (Level 7)		Earth/Ward/Stone
+Thaumaturgic Flux (Level 6)		Earth/Ward/Stone
+Thaumaturgic Flux (Level 5)		Earth/Ward/Stone
+Orb of Alchemy	0.047	Adaptive/Rebirth/Prismatic
+Warding Rune of Nourishment	6.41	Rebirth/Stone/Electrocuting
+Warding Rune of Courage	0.806	Cold/Ward/Electrocuting
+Warding Rune of Desperation	0.786	Bloodletting/Stone/Electrocuting
+Warding Rune of Disintegration	3.69	Cold/Stone/Electrocuting
+Warding Rune of Protection	0.92	Vision/Protective/Electrocuting
+Warding Rune of Reinforcement	4.85	Lightning/Ward/Electrocuting
+Verisium Pile		Cyclonic/Sky/Ward
+Gemcutter's Prism x2	0.378	Prismatic/Celestial/Bond
+Rain of Blades		Arcane/Sky/Tempest
+Runic Infusion		Electrocuting/Sky/Tempest
+Runic Extraction		Rebirth/Sky/Cyclonic
+Fist Of Kalguur		Bloodletting/Sky/Rage
+Wardbound Minions		Tempest/Sky/Cyclonic
+Voltaic Barrier		Ward/Sky/Lightning
+Hollow Shell		Arcane/Sky/Earth
+Explosive Transmutation		Cold/Sky/Fire
+Animus Splinters		Cold/Sky/Tempest
+Scouring Flame		Volcanic/Fire/Ward
+Runeforged Blades		Volcanic/Electrocuting/Ward
+Verisium Manifestations		Rebirth/Rage/Ward
+Powered by Verisium		Arcane/Earth/Ward
+Remnants of Kalguur		Sky/Tidal/Ward
+Grim Pillars		Volcanic/Cold/Ward
+Bitter Dead		Rebirth/Cold/Ward
+Concussive Runes		Cyclonic/Prismatic/Moon
+Conductive Runes		Cyclonic/Lightning/Vision
+Repulsion		Cyclonic/Earth/Protective
+Frostflame Nova		Cyclonic/Cold/Fire
+Fragments Of The Past		Cyclonic/Tidal/Lightning
+Eternal March		Cyclonic/Cold/Protective
+Detonate Living		Cyclonic/Cold/Celestial
+Expansive Alloy	7.43	Volcanic/Rebirth/Tidal
+Greater Orb of Transmutation	0.191	Momentum/Life/Cold
+Glassblower's Bauble x2	0.264	Prismatic/Toxic/Tidal
+Greater Orb of Augmentation	0.019	Momentum/Life/Tempest
+Blacksmith's Whetstone x6	0.445	Rage/Adaptive/Bloodletting
+Protective Alloy	1.48	Sky/Rebirth/Bloodletting
+Arcanist's Etcher x6	0.525	Tidal/Adaptive/Volcanic
+Armourer's Scrap x6	0.592	Moon/Adaptive/Cold
+Lesser Jeweller's Orb	0.054	Prismatic/Arcane/Cyclonic
+Adaptive Alloy	9.13	Earth/Rebirth/Stone
+Runic Alloy x2	1.99	Vision/Rebirth/Prismatic
+Regal Orb x3	0.121	Earth/Arcane/Tidal
+Chaos Orb	0.063	Adaptive/Tidal/Bloodletting
+Exalted Orb x2	0.005	Adaptive/Arcane/Tidal
+Artificer's Orb x3	0.143	Stone/Vision/Prismatic
+Unique Helmet		Celestial/Tempest/Wisdom
+Unique Gloves		Celestial/Lightning/Wisdom
+Unique Boots		Celestial/Lightning/Wisdom
+Unique Body Armour		Celestial/Prismatic/Wisdom
+Greater Charging Rune	2.08	Protective/Ward/Fire
+Greater Ward Rune	3.9	Protective/Ward/Lightning
+Greater Stone Rune	0.162	Protective/Tidal/Celestial
+Greater Robust Rune	4.75	Rage/Vision/Rage
+Greater Inspiration Rune	0.344	Electrocuting/Protective/Rebirth
+Greater Mind Rune	0.484	Volcanic/Fire/Rebirth
+Greater Storm Rune	0.809	Tidal/Cyclonic/Vision
+Greater Rebirth Rune	0.664	Vision/Protective/Rebirth
+Greater Body Rune	2.92	Protective/Volcanic/Stone
+Greater Resolve Rune	1.25	Tidal/Vision/Earth
+Greater Desert Rune	0.737	Rage/Cyclonic/Earth
+Greater Iron Rune	0.166	Protective/Cyclonic/Celestial
+Greater Adept Rune	1.1	Moon/Vision/Lightning
+Greater Glacial Rune	0.783	Moon/Cyclonic/Rage
+Greater Vision Rune		Vision/Protective/Cold
+Charging Rune	14.5	Sky/Tidal/Stone
+Blacksmith's Whetstone x4	0.297	Rage/Adaptive
+Arcanist's Etcher x4	0.35	Tidal/Adaptive
+Armourer's Scrap x4	0.394	Moon/Adaptive
+Regal Orb x2	0.081	Cyclonic/Celestial
+Gemcutter's Prism	0.189	Sky/Celestial
+Glassblower's Bauble	0.132	Earth/Celestial
+Uncut Spirit Gem		Prismatic/Celestial
+Runic Alloy	0.997	Adaptive/Rebirth
+Orb of Transmutation x2	0.026	Prismatic/Moon
+Orb of Augmentation x2	0.024	Prismatic/Tidal
+Artificer's Orb x2	0.096	Volcanic/Vision
+Ward Rune	6.14	Volcanic/Fire
+Stone Rune	0.844	Protective/Tidal
+Robust Rune	7.08	Rage/Vision
+Inspiration Rune	2.81	Electrocuting/Protective
+Mind Rune	1.24	Volcanic/Fire
+Storm Rune	5.14	Tidal/Cyclonic
+Rebirth Rune	8.2	Vision/Protective
+Body Rune	13.2	Protective/Volcanic
+Resolve Rune	4.6	Tidal/Vision
+Desert Rune	2.53	Rage/Cyclonic
+Iron Rune	26.1	Protective/Cyclonic
+Adept Rune	3.56	Moon/Vision
+Glacial Rune	5.36	Moon/Cyclonic
+Vision Rune		Vision/Protective
+Lesser Charging Rune		Cyclonic/Tidal
+Lesser Ward Rune	5.46	Arcane/Moon
+Lesser Mind Rune	0.43	Arcane/Electrocuting
+Lesser Body Rune	13.1	Stone/Electrocuting
+Lesser Stone Rune	0.4	Stone/Cold
+Lesser Robust Rune	11	Fire/Tempest
+Lesser Inspiration Rune	0.858	Rebirth/Cold
+Lesser Storm Rune	2.04	Lightning/Momentum
+Lesser Rebirth Rune	1.99	Rebirth/Moon
+Lesser Resolve Rune	5.26	Lightning/Tempest
+Lesser Desert Rune	1.51	Fire/Momentum
+Lesser Iron Rune	9.01	Stone/Momentum
+Lesser Adept Rune	6.81	Cold/Tempest
+Lesser Glacial Rune	5.24	Cold/Momentum
+Lesser Vision Rune		Rebirth/Electrocuting
+Blacksmith's Whetstone x2	0.148	Fire/Stone
+Regal Orb	0.04	Adaptive/Moon
+Arcanist's Etcher x2	0.175	Lightning/Arcane
+Armourer's Scrap x2	0.197	Cold/Stone
+Exalted Orb	0.003	Adaptive/Protective
+Artificer's Orb	0.048	Arcane/Tempest
+Uncut Support Gem		Momentum/Stone
+Uncut Skill Gem		Momentum/Fire
+Orb of Transmutation	0.013	Tempest/Cold
+Orb of Augmentation	0.012	Tempest/Lightning

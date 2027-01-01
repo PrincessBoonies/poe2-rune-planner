@@ -1,0 +1,12 @@
+Rune Planner helps with Expeditions in Path of Exile 2. Please read this before you install it.
+
+What it does
+- Each time you press F6 it takes one picture of the game, reads the rune bars in it and throws the picture away. Nothing is saved, and nothing is sent: the program does not use the internet.
+- It looks into the game's log file, only for the line that names the map you enter, so that a new map starts a new list. You can switch this off in settings.txt.
+
+What it does not do
+- It never presses keys, never moves the mouse, never reads the game's memory and never changes a game file.
+
+Your decision
+- This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+- Grinding Gear Games does not approve outside tools. This one keeps to their published rule of one screen reading per key press, but you use it at your own risk.
