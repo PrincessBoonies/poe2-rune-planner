@@ -83,5 +83,5 @@ jobs:
           path: files
       - name: Put the installer into the Releases section
         run: |
-          gh release create "$GITHUB_REF_NAME" files/*.exe --verify-tag --prerelease \
+          gh release create "$GITHUB_REF_NAME" files/*.exe --verify-tag \
             --title "Rune Planner ${GITHUB_REF_NAME#v}" --notes-file installer/release-notes.md
