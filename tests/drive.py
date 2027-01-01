@@ -1,5 +1,5 @@
 # Runs the real RunePlanner.exe on an invisible desktop and operates it with window messages (no key presses, no mouse).
-import ctypes as C, ctypes.wintypes as W, os, sys, time, shutil, glob, re
+import atexit, ctypes as C, ctypes.wintypes as W, os, sys, time, shutil, glob, re
 try: from PIL import Image
 except ImportError: Image=None   # only needed for picture()
 HERE=os.path.dirname(os.path.abspath(__file__)); SP=os.environ['SP']; EXE=os.environ.get('CARGO_TARGET_DIR','target')+'/release/RunePlanner.exe'
@@ -32,10 +32,12 @@ def desktop():   # this script moves to its own invisible desktop
     if not DESK:
         d=u.CreateDesktopW('RunePlannerTest'+NAME,None,None,0,0x10000000,None); assert d,C.get_last_error()
         assert u.SetThreadDesktop(d),C.get_last_error(); DESK.append(d)
+STARTED=[]
+atexit.register(lambda: [k.TerminateProcess(h,9) for h in STARTED])   # nothing stays behind if a test breaks off
 def start(cmd,folder,env={}):   # a program on that desktop
     block=C.create_unicode_buffer(''.join(f'{a}={b}\0' for a,b in {**os.environ,**env}.items())+'\0')
     si=SI(); si.cb=C.sizeof(SI); si.desk='WinSta0\\RunePlannerTest'+NAME; pi=PI()
-    assert k.CreateProcessW(None,C.create_unicode_buffer(cmd),None,None,False,0x400,block,folder,C.byref(si),C.byref(pi)),C.get_last_error(); return pi
+    assert k.CreateProcessW(None,C.create_unicode_buffer(cmd),None,None,False,0x400,block,folder,C.byref(si),C.byref(pi)),C.get_last_error(); STARTED.append(pi.p); return pi
 def finished(pi,seconds):   # its exit code, or None while it is still running
     if k.WaitForSingleObject(pi.p,int(seconds*1000)): return None
     c=W.DWORD(); k.GetExitCodeProcess(pi.p,C.byref(c)); return c.value
