@@ -38,7 +38,7 @@ More is in [How to use.txt](installer/How%20to%20use.txt).
 ## What it does on your PC
 
 - **One picture per key press.** It takes one picture of the game when you press F6, reads it in a few hundredths of a second and throws it away. Nothing runs in between.
-- **Nothing is saved or sent.** Pictures stay in memory. The program does not use the internet.
+- **No picture is saved, nothing is sent.** Pictures stay in memory. The program keeps only small text files beside itself (your settings, the recipes you have) and does not use the internet.
 - **The game's log file:** it looks only for the line that names the map you enter ("Generating level"), so that a new map starts a new list. `use_game_log = no` in `settings.txt` switches this off.
 - It never presses keys, never moves the mouse, never reads the game's memory and never changes a game file.
 

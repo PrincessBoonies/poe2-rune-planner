@@ -1,7 +1,8 @@
 Rune Planner helps with Expeditions in Path of Exile 2. Please read this before you install it.
 
 What it does
-- Each time you press F6 it takes one picture of the game, reads the rune bars in it and throws the picture away. Nothing is saved, and nothing is sent: the program does not use the internet.
+- Each time you press F6 it takes one picture of the game, reads the rune bars in it and throws the picture away. No picture is saved, and nothing is sent: the program does not use the internet.
+- It keeps two small text files beside itself: your settings and the recipes you have.
 - It looks into the game's log file, only for the line that names the map you enter, so that a new map starts a new list. You can switch this off in settings.txt.
 
 What it does not do

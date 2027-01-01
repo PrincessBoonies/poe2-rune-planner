@@ -47,7 +47,7 @@ label_seconds = 6
 # auto = right side of the game
 strip_place = auto
 
-# Pictures of the screen stay in memory and are thrown away after every reading. Nothing is saved.
+# Pictures of the screen stay in memory and are thrown away after every reading. None is saved.
 # Only to find out why something is misread: 10 = keep the last 10 readings in the folder 'reads' (6 MB each)
 keep_readings = 0
 

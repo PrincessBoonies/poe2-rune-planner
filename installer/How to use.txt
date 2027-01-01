@@ -40,7 +40,7 @@ GOOD TO KNOW
     remembers which recipes you have and which ones you do not have yet.
   - A new map starts a new list. If you go back to the old map, its list comes back.
   - One F6 press = one picture of the game. It stays in memory and is thrown away after the
-    reading. Nothing is saved or sent, and nothing runs in between.
+    reading. No picture is saved, nothing is sent, and nothing runs in between.
   - The program never presses keys, never moves the mouse and never touches the game's memory.
     It looks into the game's log file only for the line that names the map you enter.
   - Keys, size and more: settings.txt (right-click the gold icon > Open the folder).
