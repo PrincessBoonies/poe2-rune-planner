@@ -51,7 +51,8 @@ Name: "{autodesktop}\Rune Planner"; Filename: "{app}\RunePlanner.exe"; Tasks: de
 
 [Run]
 Filename: "{app}\RunePlanner.exe"; Description: "Start Rune Planner"; Flags: nowait postinstall skipifsilent
-Filename: "{app}\How to use.txt"; Description: "Show how to use it"; Flags: shellexec nowait postinstall skipifsilent
+; {win}: a text window that is still open must not block the program folder
+Filename: "{app}\How to use.txt"; Description: "Show how to use it"; WorkingDir: "{win}"; Flags: shellexec nowait postinstall skipifsilent
 
 [UninstallDelete]
 ; what the program itself wrote

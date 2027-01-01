@@ -1,4 +1,4 @@
-# Tries a finished installer: install, read a picture, update while the program runs, uninstall while it runs.
+# Tries a finished installer: click through its pages, read a picture, update while the program runs, uninstall while it runs.
 #   python -X utf8 tests/installed.py dist/RunePlanner-Setup-1.0.0.exe
 # It installs and removes the real thing, so it stops if Rune Planner is already installed. Made for the build machine.
 # Needs dist/test-picture.png from build.sh. Everything happens on an invisible desktop.
@@ -27,10 +27,39 @@ def setup(what):
     if r!=0 and os.path.exists(log): print(open(log,encoding='utf-8-sig',errors='replace').read())
 def planner(): return Planner([os.path.join(DIST,'test-picture.png')],installed=DIR,size=(1920,1080))
 
+sig(u.GetClassNameW,C.c_int,H,W.LPWSTR,C.c_int); sig(u.IsWindowEnabled,W.BOOL,H); sig(u.SendMessageTimeoutW,C.c_ssize_t,H,W.UINT,C.c_size_t,H,W.UINT,W.UINT,H)
+def kind(h): b=C.create_unicode_buffer(99); u.GetClassNameW(h,b,99); return b.value
+def words(h,msg=0xD,n=8192): b=C.create_unicode_buffer(8192); u.SendMessageTimeoutW(h,msg,n,b,2,2000,None); return b.value
+def count(h): n=C.c_size_t(); u.SendMessageTimeoutW(h,0x18B,0,None,2,2000,C.byref(n)); return n.value
+def inside(h):   # everything visible in a window
+    o=[]; c=None
+    while c:=u.FindWindowExW(h,c,None,None):
+        if u.IsWindowVisible(c): o+=[c]+inside(c)
+    return o
+def clicked_through():   # as a player does it: Next, Next, Install, Finish
+    p=start(f'"{SETUP}"',SP,{'RUNE_PLANNER_TEST_TITLE':TITLE}); t=time.time(); pages=[]
+    while finished(p,.2) is None and time.time()-t<60:
+        f=u.FindWindowW('TWizardForm',None)
+        if not f or not u.IsWindowVisible(f): continue
+        l=[(h,kind(h),words(h)) for h in inside(f)]; go=[h for h,a,b in l if a=='TNewButton' and b.strip('&') in ('Next','Install','Finish') and u.IsWindowEnabled(h)]
+        page=[b for h,a,b in l if b and a!='TNewButton']
+        for h,a,b in l:
+            if a=='TNewCheckListBox': page+=['[ ] '+words(h,0x189,i) for i in range(count(h))]
+        if go and (not pages or page!=pages[-1]): pages.append(page); time.sleep(.3); u.PostMessageW(go[0],0xF5,0,0)
+    return finished(p,0),pages
+
 if files() or entry() or os.path.exists(LINK): sys.exit('Rune Planner is already installed here: nothing was done')
 desktop()
 
-setup('install')
+code,pages=clicked_through()
+for n,g in enumerate(pages,1): print(f'------ page {n}'); print('\n'.join(x.replace('\r','\n').replace('\n\n','\n') for x in g))
+print('------'); check('install with the mouse: the installer finishes',code==0,f'exit code {code}, {len(pages)} pages')
+check('the first page shows the notice',pages and "This product isn't affiliated with or endorsed by Grinding Gear Games in any way" in ' '.join(pages[0]))
+t=time.time()
+while not (m:=u.FindWindowW('RunePlannerWindow','Rune Planner main')) and time.time()-t<5: time.sleep(.1)
+check('"Start Rune Planner" on the last page starts it',bool(m)); u.PostMessageW(m,CLOSE,0,0); t=time.time()
+while u.FindWindowW('RunePlannerWindow',None) and time.time()-t<5: time.sleep(.1)
+if os.path.exists(DIR+'/settings.txt'): os.remove(DIR+'/settings.txt')   # written by this first start
 check('the right files',files()==OWN,sorted(files()))
 check('the same program as the one that was built',open(DIR+'/RunePlanner.exe','rb').read()==open(DIST+'/RunePlanner.exe','rb').read())
 check('a start menu entry',os.path.exists(LINK)); e=entry(); check('listed in the Windows settings',e and e['DisplayName']=='Rune Planner' and e['DisplayVersion']==VERSION,e)
