@@ -44,6 +44,7 @@ const T_LABELS: usize = 1;
 const T_CLICK: usize = 2;
 const T_LOG: usize = 3;
 const T_BRIEF: usize = 4;
+const T_BACK: usize = 5;
 
 static MAIN: AtomicIsize = AtomicIsize::new(0);
 static TASKBAR: AtomicU32 = AtomicU32::new(0);
@@ -51,6 +52,8 @@ static TASKBAR: AtomicU32 = AtomicU32::new(0);
 static REPORTED: AtomicIsize = AtomicIsize::new(0);
 /// a change of the front window arrived while a menu was open
 static MISSED: AtomicBool = AtomicBool::new(false);
+/// the player clicked the program's own window
+static CLICKED: AtomicBool = AtomicBool::new(false);
 /// what the program's own window shows
 static PANEL_PICTURE: Mutex<Option<Drawn>> = Mutex::new(None);
 
@@ -101,6 +104,9 @@ unsafe extern "system" fn panel_proc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> L
         WM_ACTIVATE => {
             if w & 0xFFFF != 0 {
                 REPORTED.store(h as isize, Relaxed);
+            }
+            if w as u32 & 0xFFFF == WA_CLICKACTIVE {
+                CLICKED.store(true, Relaxed);
             }
             PostMessageW(main, M_FRONT, 0, 0);
         }
@@ -219,7 +225,10 @@ fn test_title() -> Option<String> {
 /// The window that the player is using.
 fn front_window() -> HWND {
     match (test_title(), std::env::var("RUNE_PLANNER_TEST_FRONT")) {
-        (Some(_), Ok(_)) => REPORTED.load(Relaxed) as HWND,
+        (Some(_), Ok(_)) => unsafe {
+            let f = GetForegroundWindow();
+            if f.is_null() { REPORTED.load(Relaxed) as HWND } else { f }
+        },
         (Some(_), _) => game_window(),
         _ => unsafe { GetForegroundWindow() },
     }
@@ -345,6 +354,8 @@ struct Ui {
     panel_down: Option<Hit>,
     /// the window that the player used last, apart from the taskbar
     used: HWND,
+    /// the menu was closed just now: the keyboard goes back to that window
+    back: Option<Instant>,
 }
 
 impl Ui {
@@ -626,7 +637,8 @@ impl Ui {
 
     fn front(&mut self) {
         let f = front_window();
-        if !f.is_null() && !is_taskbar(f) {
+        let handed = self.back.is_some() && (f == self.panel || f == self.main);
+        if !f.is_null() && !is_taskbar(f) && !handed {
             self.used = f;
         }
         let was = std::mem::replace(&mut self.front, is_game(f));
@@ -844,10 +856,32 @@ impl Ui {
                 4 => PostQuitMessage(0),
                 _ => {}
             }
-            // the menu needed the keyboard: give it back to the window that had it, or the next keys would go nowhere
-            if id != 2 && GetActiveWindow() == self.main && IsWindow(self.used) != 0 {
+            if id == 0 || id == 3 {
+                CLICKED.store(false, Relaxed);
+                self.back = Some(Instant::now());
+                self.give_back();
+            }
+        }
+    }
+
+    /// The menu needed the keyboard. Now the window that had it before gets it back, or the next keys would go nowhere.
+    /// Windows may hand it to the program's own window instead, so this goes on for a moment.
+    fn give_back(&mut self) {
+        unsafe {
+            let f = GetForegroundWindow();
+            let ours = f.is_null() || f == self.main || f == self.panel;
+            let late = self.back.is_none_or(|t| t.elapsed() > Duration::from_millis(600));
+            if late || !ours || CLICKED.load(Relaxed) || IsWindow(self.used) == 0 {
+                KillTimer(self.main, T_BACK);
+                self.back = None;
+                // what the player uses from now on
+                self.front();
+                return;
+            }
+            if f != self.used {
                 SetForegroundWindow(self.used);
             }
+            SetTimer(self.main, T_BACK, 50, None);
         }
     }
 
@@ -946,6 +980,7 @@ fn main() {
         panel_focus: None,
         panel_down: None,
         used: null_mut(),
+        back: None,
         dir,
         cfg,
     };
@@ -975,6 +1010,7 @@ fn main() {
                     T_LABELS => ui.hide_labels(),
                     T_CLICK => ui.click_key_timer(),
                     T_LOG => ui.check_map(),
+                    T_BACK => ui.give_back(),
                     T_BRIEF => {
                         KillTimer(main, T_BRIEF);
                         ui.brief = false;
