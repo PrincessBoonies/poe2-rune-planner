@@ -1,7 +1,7 @@
 //! Turns the list of Remnants into advice: what to pick on each, what adds nothing, which one goes last.
 use crate::listread::ListRead;
 use crate::reader::Slot;
-use crate::recipes::Table;
+use crate::recipes::{acts, waves, Table};
 use crate::solver::{self, Choice};
 use crate::track::{Linked, Runes, Seen, Tracker, View};
 
@@ -207,7 +207,7 @@ pub struct Row {
     pub slots: Vec<Slot>,
     pub planned: Vec<Slot>,
     pub crowns: u16,
-    /// runes that this Remnant adds to the last one
+    /// runes that this Remnant adds to the last one, or that the last one only had in its later waves
     pub adds: Vec<u8>,
     /// passed on too, but the last one has them already
     pub double: Vec<u8>,
@@ -218,8 +218,8 @@ pub struct Plan {
     /// different runes on the last Remnant
     pub total: u32,
     pub runes: u64,
-    /// what these runes count together, with the player's priority
-    pub value: u32,
+    /// how good the whole plan is, without what only decides between equally good ones
+    pub value: i64,
     /// in the order of the numbers
     pub rows: Vec<Row>,
     /// index in `rows`
@@ -244,6 +244,11 @@ fn passes(slots: &[Slot], crowns: u16) -> u64 {
 
 fn own(slots: &[Slot]) -> u64 {
     mask(slots.iter().filter_map(|s| if let Slot::Rune(r) = s { Some(*r) } else { None }))
+}
+
+/// Runes that act on a Remnant from its first wave on: no use to pass them on to it.
+fn at_once(slots: &[Slot]) -> u64 {
+    own(&slots[..slots.len().min(2)])
 }
 
 pub fn as_slots(r: &[u8]) -> Vec<Slot> {
@@ -282,14 +287,15 @@ pub fn make(t: &Table, book: &Book, d: &Dig) -> Plan {
     }
     items.sort_by_key(|it| d.tracker.places[it.place].no);
     let crowns = |it: &Item| d.tracker.places[it.place].runes.as_ref().unwrap().crowns;
-    // only decides between plans that give equally good runes
-    let worth = |place: usize, k: usize| {
-        let price = t.list[k].price;
+    // from 0 to 1, only decides between equally good plans
+    let extra = |place: usize, k: usize| {
+        // ten times the price is 0.12 more
+        let price = (1.0 + 16.0 * t.list[k].price).log2() / 24.0;
         // this recipe is unlocked for sure
-        let known = if book.seen[k] { 0.5 } else { 0.0 };
+        let known = if book.seen[k] { 0.03 } else { 0.0 };
         // it would be confusing if the suggestions changed for a little
-        let before = if d.picks.get(place) == Some(&Some(k)) { 1.0 + price * 0.1 } else { 0.0 };
-        price + known + before
+        let before = if d.picks.get(place) == Some(&Some(k)) { 0.12 } else { 0.0 };
+        0.85 * price.min(1.0) + known + before
     };
     let rem: Vec<Vec<Choice>> = items
         .iter()
@@ -299,7 +305,10 @@ pub fn make(t: &Table, book: &Book, d: &Dig) -> Plan {
             }
             it.opts
                 .iter()
-                .map(|(k, s)| Choice { own: own(s), pass: passes(s, crowns(it)), worth: k.map_or(0.0, |k| worth(it.place, k)) })
+                .map(|(k, s)| {
+                    let runes: Vec<Option<u8>> = s.iter().map(|s| if let Slot::Rune(r) = s { Some(*r) } else { None }).collect();
+                    Choice { pass: passes(s, crowns(it)), waves: waves(s.len()), acts: acts(&runes), alone: t.worth(&runes), extra: k.map_or(0.0, |k| extra(it.place, k)) }
+                })
                 .collect()
         })
         .collect();
@@ -307,7 +316,8 @@ pub fn make(t: &Table, book: &Book, d: &Dig) -> Plan {
     let forced = at(d.force_last).filter(|&i| !rem[i].is_empty());
     let may: Vec<bool> = (0..items.len()).map(|i| forced.is_none_or(|f| f == i)).collect();
     let best = solver::solve(&rem, &may, at(d.last), &t.value);
-    let mut have = best.as_ref().map_or(0, |b| rem[b.last][b.pick[b.last]].own);
+    let last = best.as_ref().map(|b| &items[b.last].opts[b.pick[b.last]].1);
+    let (mut have, mut all) = last.map_or((0, 0), |s| (at_once(s), own(s)));
     let mut rows = Vec::new();
     for (i, it) in items.iter().enumerate() {
         let p = &d.tracker.places[it.place];
@@ -323,6 +333,7 @@ pub fn make(t: &Table, book: &Book, d: &Dig) -> Plan {
         let pass = if used.is_some() && !last { passes(&planned, r.crowns) } else { 0 };
         let adds = pass & !have;
         have |= pass;
+        all |= pass;
         let at = pick.and_then(|k| it.offers.iter().position(|&o| o == k));
         rows.push(Row {
             place: it.place,
@@ -342,7 +353,7 @@ pub fn make(t: &Table, book: &Book, d: &Dig) -> Plan {
         });
     }
     let last = rows.iter().position(|r| r.last);
-    Plan { total: have.count_ones(), runes: have, value: best.map_or(0, |b| b.total), rows, last }
+    Plan { total: all.count_ones(), runes: all, value: best.map_or(0, |b| b.total / solver::POINT), rows, last }
 }
 
 /// Which Remnants can the open recipe list belong to?
@@ -367,7 +378,7 @@ pub fn gain(t: &Table, p: &Plan, r: &Row, k: usize) -> u64 {
     // what is there without this row
     let mut rest = 0u64;
     for o in p.rows.iter().filter(|o| o.place != r.place && !o.skip) {
-        rest |= if o.last { own(&o.planned) } else { passes(&o.planned, o.crowns) };
+        rest |= if o.last { at_once(&o.planned) } else { passes(&o.planned, o.crowns) };
     }
     (if r.last { own(&slots) } else { passes(&slots, r.crowns) }) & !rest
 }
@@ -385,6 +396,49 @@ mod tests {
             s => Slot::Rune(t.rune.iter().position(|r| *r == s).unwrap() as u8),
         };
         Runes { slots: text.split('/').map(slot).collect(), crowns, rerolled: Some(false) }
+    }
+
+    fn dig(l: Vec<Runes>) -> Dig {
+        let mut d = Dig::default();
+        for (i, r) in l.into_iter().enumerate() {
+            d.tracker.places.push(Place { x: 0.0, y: 0.0, part: 0, icon: true, best: 1.0, times: 1, runes: Some(r), read: 1, no: i as u32 + 1, replaced: false });
+        }
+        d
+    }
+
+    /// A map of a player who found two suggestions wrong: the last one was not the longest, and recipes with Opulent were
+    /// not taken on 2 and 3.
+    #[test]
+    fn longest_last_and_the_best_recipe_everywhere() {
+        let t = Table::new();
+        let book = Book::new(&t);
+        let bars = [
+            ("-/-/Power/-/-", 0b10), ("-/-/Bond/-/-/-", 0b10), ("-/Rebirth/-/-/-", 0b10), ("-/Moon/-/-", 0b100), ("-/-/Sky/-/-/-", 0b100000),
+            ("-/-/-/-/Bond", 0b1), ("-/Rage/-/-/-", 0b1000), ("Adaptive/-/-", 0b10), ("-/-/Power/-", 0b11), ("-/-/Arcane/-/-/-", 0b1000),
+            ("Oath/-/-/-", 0b10), ("-/Arcane/-", 0b11), ("Toxic/-/-/-", 0b1000),
+        ];
+        let mut l: Vec<Runes> = bars.iter().map(|b| bar(&t, b.0, b.1)).collect();
+        let plan = |l: &[Runes], last: Option<usize>| make(&t, &book, &Dig { force_last: last, ..dig(l.to_vec()) });
+        let runes = |p: &Plan, no: usize| p.rows[no - 1].planned.iter().map(|s| if let Slot::Rune(r) = s { t.rune[*r as usize] } else { "-" }).collect::<Vec<_>>().join("/");
+        let p = plan(&l, None);
+        assert_eq!(p.rows[p.last.unwrap()].no, 2);
+        assert_eq!(runes(&p, 2), "Oath/Arcane/Bond/Electrocuting/Opulent/Prismatic");
+        // it can pass on nothing but Rebirth: the best and longest recipe
+        assert_eq!(runes(&p, 3), "Prismatic/Rebirth/Adaptive/Opulent/Bond");
+        // better runes to pass on come first
+        for (no, rune) in [(13, "Opulent"), (9, "Death"), (7, "Time"), (3, "Rebirth"), (12, "Earth")] {
+            assert!(p.rows[no - 1].adds.contains(&t.rune_named(rune).unwrap()), "{no} {rune}");
+        }
+        assert_eq!(runes(&plan(&l, Some(0)), 2), "Oath/Arcane/Bond/Electrocuting/Opulent/Prismatic");
+        // the player picked on 1 and 2
+        l[0] = bar(&t, "Death/Soul/Power/Life/Vision", 0b10);
+        l[1] = bar(&t, "Oath/Arcane/Bond/Electrocuting/Opulent/Prismatic", 0b10);
+        let p = plan(&l, None);
+        assert_eq!(p.rows[p.last.unwrap()].no, 2);
+        assert_eq!(runes(&p, 5), "Time/Tempest/Sky/Wisdom/Ward/Oath");
+        // 2 has Opulent only from its fourth wave on, so it is still good to pass it on
+        assert!(p.rows[12].adds.contains(&t.rune_named("Opulent").unwrap()));
+        assert_eq!(p.total, 13);
     }
 
     #[test]

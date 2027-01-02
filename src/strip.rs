@@ -280,10 +280,8 @@ impl Painter {
         } else if !r.adds.is_empty() {
             sub.push((if r.state == State::Done { "passes " } else { "adds " }.into(), GREY));
             sub.extend(Self::rune_list(app, &r.adds));
-        } else if r.state == State::Done {
-            sub.push(("adds nothing new".into(), DIM));
         } else {
-            sub.push(("adds nothing: reroll or skip".into(), GREY));
+            sub.push(("adds nothing new".into(), if r.state == State::Done { DIM } else { GREY }));
         }
         if r.replaced && !r.last {
             sub.push(("  \u{00B7} rerolled".into(), DIM));

@@ -35,6 +35,12 @@ With the map closed it works too. Only after a reroll it may ask which Remnant i
 | F7 | hide or show the strip |
 | F9 | hold it to click the strip: skip or remove a Remnant, make one the last, choose another reward, correct a misread rune |
 
+## How it decides
+
+1. **The longest Remnant goes last**, because every rune more is one more wave of monsters. If several are equally long, the one with the best runes goes last.
+2. **Every other Remnant passes on the best rune** that the last one does not have yet.
+3. **Then it takes the best and longest recipe** of those that do this.
+
 Which runes come first: Opulent > Power, Death, Bond > Time, Oath, Rebirth > Earth, Life, Sky, Soul, Ward > all others. One rune of a group counts as much as five runes of the next group. You can change this in the settings, also to "only the number counts".
 
 More is in [How to use.txt](installer/How%20to%20use.txt).

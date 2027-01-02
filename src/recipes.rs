@@ -5,7 +5,7 @@
 pub struct Recipe {
     /// reward name; two rewards with the same runes share one entry
     pub name: String,
-    /// rough price in Chaos Orbs (PoE2DB, 1 January 2027), only used to choose between equally good picks
+    /// rough price in Chaos Orbs (PoE2DB, 1 January 2027), only used to choose between equally good recipes
     pub price: f32,
     pub runes: Vec<u8>,
 }
@@ -16,8 +16,10 @@ pub struct Table {
     pub list: Vec<Recipe>,
     /// group of every rune: 0 = the best one, NO_GROUP = not named by the player
     pub group: Vec<u8>,
-    /// how much every rune counts on the last Remnant
+    /// how much every rune counts
     pub value: Vec<u32>,
+    /// how much a wave of monsters counts by itself: as much as four runes of the second group, for example Power
+    pub wave: u32,
     pub starts: Starts,
 }
 
@@ -48,6 +50,23 @@ pub const PRIORITY: &str = "Opulent > Power, Death, Bond > Time, Oath, Rebirth >
 /// A rune counts this many times as much as one of the next group.
 const STEP: u32 = 5;
 
+/// n runes bring n - 1 waves of monsters.
+pub fn waves(runes: usize) -> u32 {
+    runes.saturating_sub(1).max(1) as u32
+}
+
+/// In how many waves every rune acts: the first wave has the first two runes, every later one has one rune more.
+pub fn acts(runes: &[Option<u8>]) -> [u8; 64] {
+    let mut o = [0; 64];
+    for (i, r) in runes.iter().enumerate() {
+        if let Some(r) = r {
+            let a = &mut o[*r as usize];
+            *a = (*a).max((waves(runes.len()) as usize - i.saturating_sub(1)) as u8);
+        }
+    }
+    o
+}
+
 impl Default for Table {
     fn default() -> Self {
         Self::new()
@@ -75,9 +94,14 @@ impl Table {
             }
         }
         let starts = Starts::new(number);
-        let mut t = Table { group: vec![NO_GROUP; rune.len()], value: vec![1; rune.len()], rune, rare, list, starts };
+        let mut t = Table { group: vec![NO_GROUP; rune.len()], value: vec![1; rune.len()], wave: 1, rune, rare, list, starts };
         t.set_priority(PRIORITY);
         t
+    }
+
+    /// What a Remnant with these runes is worth by itself: the best and longest recipe has most.
+    pub fn worth(&self, runes: &[Option<u8>]) -> u32 {
+        waves(runes.len()) * self.wave + acts(runes).iter().zip(&self.value).map(|(a, v)| *a as u32 * v).sum::<u32>()
     }
 
     /// How many rows recipe `k` takes in the game's list: two rewards with the same runes have a row each.
@@ -90,11 +114,13 @@ impl Table {
     pub fn set_priority(&mut self, text: &str) -> Vec<String> {
         self.group.fill(NO_GROUP);
         self.value.fill(1);
+        self.wave = 1;
         let mut unknown = Vec::new();
         if text.trim().is_empty() || text.trim().eq_ignore_ascii_case("none") {
             return unknown;
         }
         let groups: Vec<&str> = text.split('>').collect();
+        self.wave = 4 * STEP.pow((groups.len() - 1).min(8) as u32);
         for (g, names) in groups.iter().enumerate() {
             for n in names.split(',').map(str::trim).filter(|n| !n.is_empty()) {
                 match self.rune.iter().position(|r| r.eq_ignore_ascii_case(n)) {
@@ -136,13 +162,28 @@ mod tests {
     }
 
     #[test]
+    fn best_and_longest() {
+        let t = Table::new();
+        let w = |l: &str| t.worth(&l.split('/').map(|n| t.rune_named(n)).collect::<Vec<_>>());
+        // two runes are one wave; a rune acts from its own wave on, and a second one of the same kind does nothing
+        assert_eq!([w("Cold/Moon"), w("Cold/Moon/Time"), w("Cold/Moon/Moon")], [502, 1000 + 2 + 2 + 25, 1000 + 2 + 2]);
+        // a longer recipe is better than a good rune, Opulent is better than a longer recipe, but not than a much longer one
+        assert!(w("Cold/Moon/Tidal/Rage") > w("Power/Moon/Tidal"));
+        assert!(w("Cold/Moon/Opulent") > w("Cold/Moon/Tidal/Rage"));
+        assert!(w("Cold/Moon/Opulent") < w("Cold/Moon/Tidal/Rage/Arcane"));
+        // equally long: the better runes
+        assert!(w("Prismatic/Rebirth/Adaptive/Opulent/Bond") > w("Adaptive/Rebirth/Time/Arcane/Electrocuting"));
+    }
+
+    #[test]
     fn priority_groups() {
         let mut t = Table::new();
         let v = |t: &Table, n: &str| t.value[t.rune_named(n).unwrap() as usize];
         assert_eq!(["Opulent", "Power", "Rebirth", "Sky", "Cold"].map(|n| v(&t, n)), [625, 125, 25, 5, 1]);
+        assert_eq!(t.wave, 500);
         assert!(t.set_priority(" power > cold,Moon , > ").is_empty());
         assert_eq!(["Power", "Cold", "Moon", "Opulent"].map(|n| v(&t, n)), [125, 25, 25, 1]);
         assert_eq!(t.set_priority("Opulnt > Power"), ["Opulnt"]);
-        assert!(t.set_priority("none").is_empty() && t.value.iter().all(|&v| v == 1));
+        assert!(t.set_priority("none").is_empty() && t.value.iter().all(|&v| v == 1) && t.wave == 1);
     }
 }

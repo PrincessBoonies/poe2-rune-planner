@@ -39,7 +39,7 @@ read_key = F6
 show_key = F7
 click_key = F9
 
-# Which runes matter most on the last Remnant: groups from best to worst, separated by >
+# Which runes matter most: groups from best to worst, separated by >
 # One rune of a group counts five times as much as one of the next group. Runes that are not named count least.
 # This is the tier list of poe2mt.com. none = every rune counts the same, only the number matters.
 rune_priority = Opulent > Power, Death, Bond > Time, Oath, Rebirth > Earth, Life, Sky, Soul, Ward

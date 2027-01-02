@@ -21,17 +21,26 @@ READ THE STRIP
   Line below it       the best of these runes
   "row 2"             pick the 2nd line in the game's recipe list
   "adds Tidal"        the rune that this Remnant gives to the last one
-  "adds nothing"      reroll it with Liquid Verisium, or skip it
+  "adds nothing new"  the last one has this rune already. The recipe is the best one of this Remnant
+                      by itself; a reroll with Liquid Verisium may bring a new rune.
   Gold marks          crowned slots
   Gold row, star      goes last
   Rune names          gold = very good, purple = good, blue = normal
 
+HOW THE PROGRAM DECIDES
+  1. The LONGEST Remnant goes last: every rune more is one more wave of monsters.
+     If several are equally long, the one with the best runes goes last.
+  2. Every other Remnant passes on the best rune that the last one does not have yet.
+     A rune that is passed on works in all waves, an own rune only from its own wave on. So it
+     can also help to pass on a rune that stands far to the right on the last one.
+  3. Then it takes the best and longest recipe of those that do this.
+
 WHICH RUNES COME FIRST
   1. Opulent   2. Power, Death, Bond   3. Time, Oath, Rebirth   4. Earth, Life, Sky, Soul, Ward
   5. all others. This is the tier list of poe2mt.com.
-  One rune of a group counts as much as five runes of the next group. So the plan sometimes has
-  a rune less, but better ones. To change the order: Settings > rune_priority.
-  With rune_priority = none only the number of runes counts.
+  One rune of a group counts as much as five runes of the next group. So the big number is not
+  always the highest possible one, but the runes are better. To change the order: Settings >
+  rune_priority. With rune_priority = none only the number of runes counts.
 
 KEYS
   F6   read the screen

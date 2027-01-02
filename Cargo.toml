@@ -1,6 +1,6 @@
 [package]
 name = "rune-planner"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 description = "Path of Exile 2 Expedition helper: one key press reads the Remnants on screen and plans which recipe to pick and which Remnant to blow up last"
 

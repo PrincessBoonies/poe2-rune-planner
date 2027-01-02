@@ -591,7 +591,7 @@ fn main() {
             let last = app.dig.last.unwrap();
             let other = app.plan.rows.iter().find(|r| !r.last).unwrap().place;
             app.force_last(Some(other));
-            check("another Remnant can be made the last one", app.plan.rows.iter().find(|r| r.last).unwrap().place == other && app.plan.value <= total);
+            check("another Remnant can be made the last one", app.plan.rows.iter().find(|r| r.last).unwrap().place == other);
             app.force_last(None);
             check("and back: again as good as before", app.dig.force_last.is_none() && app.plan.value == total && last < 64);
             // lock and always

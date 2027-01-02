@@ -145,6 +145,8 @@ impl App {
     pub fn force_last(&mut self, place: Option<usize>) {
         self.remember();
         self.dig.force_last = place;
+        // without a wish of the player the best one is chosen afresh
+        self.dig.last = None;
         if let Some(w) = place.and_then(|p| self.dig.wishes.get_mut(p)) {
             w.skip = false;
         }
