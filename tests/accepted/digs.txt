@@ -1,14 +1,14 @@
 dig_user.txt: all 10 presses in order -> (true, 0, 7)
   every choice of presses: 1023 of 1023 right, 0 presses refused
-  30% of icons hidden              wrong 3 of 2000 runs, 'press again' 5.1%
-  60% of icons hidden              wrong 33 of 2000 runs, 'press again' 45.6%
-  60% hidden + 4 false icons       wrong 39 of 2000 runs, 'press again' 46.7%
-  60% hidden, 30% of bars unread   wrong 6 of 2000 runs, 'press again' 59.9%
-  map overlay off                  wrong 0 of 2000 runs, 'press again' 57.5%
+  30% of icons hidden              wrong 2 of 2000 runs, 'press again' 1.0%
+  60% of icons hidden              wrong 7 of 2000 runs, 'press again' 3.3%
+  60% hidden + 4 false icons       wrong 22 of 2000 runs, 'press again' 3.5%
+  60% hidden, 30% of bars unread   wrong 72 of 2000 runs, 'press again' 4.7%
+  map overlay off                  wrong 5 of 2000 runs, 'press again' 3.7%
 dig_video.txt: all 11 presses in order -> (true, 0, 11)
   every choice of presses: 2047 of 2047 right, 0 presses refused
-  30% of icons hidden              wrong 0 of 2000 runs, 'press again' 1.4%
-  60% of icons hidden              wrong 1 of 2000 runs, 'press again' 43.0%
-  60% hidden + 4 false icons       wrong 6 of 2000 runs, 'press again' 44.2%
-  60% hidden, 30% of bars unread   wrong 0 of 2000 runs, 'press again' 45.4%
-  map overlay off                  wrong 0 of 2000 runs, 'press again' 83.4%
+  30% of icons hidden              wrong 0 of 2000 runs, 'press again' 0.5%
+  60% of icons hidden              wrong 11 of 2000 runs, 'press again' 23.7%
+  60% hidden + 4 false icons       wrong 11 of 2000 runs, 'press again' 25.5%
+  60% hidden, 30% of bars unread   wrong 20 of 2000 runs, 'press again' 23.2%
+  map overlay off                  wrong 0 of 2000 runs, 'press again' 43.2%

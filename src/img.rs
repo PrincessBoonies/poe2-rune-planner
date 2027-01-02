@@ -45,7 +45,7 @@ pub fn par<T: Send, F: Fn(usize) -> T + Sync>(n: usize, f: F) -> Vec<T> {
 }
 
 /// Split `out` into bands of whole rows and fill every band on its own thread: f(first row, band).
-fn par_rows<T: Send, F: Fn(usize, &mut [T]) + Sync>(out: &mut [T], w: usize, f: F) {
+pub fn par_rows<T: Send, F: Fn(usize, &mut [T]) + Sync>(out: &mut [T], w: usize, f: F) {
     let h = out.len() / w;
     let band = h.div_ceil(threads()).max(1);
     std::thread::scope(|s| {

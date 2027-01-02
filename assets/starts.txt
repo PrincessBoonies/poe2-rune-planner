@@ -1,0 +1,39 @@
+2	1	Fire Cold Lightning Tempest Momentum Stone Adaptive Arcane Protective Tidal Rebirth Prismatic Volcanic Moon Rage
+2	2	Fire Cold Tempest Momentum Stone Adaptive Electrocuting Protective Cyclonic Vision Moon Celestial
+3	1	Momentum Adaptive Protective Cyclonic Tidal Prismatic Moon Celestial Rage Earth
+3	2	Stone Adaptive Arcane Protective Cyclonic Vision Rebirth Sky Ward
+3	3	Bloodletting Stone Electrocuting Tidal Rebirth Prismatic Ward
+4	1	Adaptive Arcane Toxic Prismatic Volcanic Moon Sky Earth Oath
+4	2	Protective Rebirth Moon Rage Ward Oath
+4	3	Tidal Soul Power
+4	4	Momentum Cyclonic Wisdom Ward
+5	1	Adaptive Cyclonic Prismatic Celestial
+5	2	Fire Cold Bloodletting Arcane Toxic Tidal Rebirth Rage Sky Bond
+5	3	Electrocuting Sky Ward Death Power
+5	4	Bloodletting Stone Arcane
+5	5	Tidal Bond
+6	1	Fire Cold Lightning Momentum Adaptive Toxic Cyclonic Celestial Oath Time
+6	2	Vision Rebirth Sky
+6	3	Arcane Cyclonic Prismatic Sky Bond Power
+6	4	Moon Ward Power
+6	5	Power
+6	6	Time Power
+7	1	Cyclonic Wisdom Soul
+7	2	Fire Cold Lightning Toxic Vision Rebirth
+7	3	Momentum
+7	4	Adaptive
+7	6	Soul
+8	1	Adaptive
+8	2	Rebirth Bond
+8	4	Fire Tempest Moon
+8	6	Vision Life
+8	7	Bloodletting Moon
+8	8	Cold Lightning Rebirth Power
+9	1	Adaptive Cyclonic Celestial Power
+9	2	Power
+9	3	Power
+9	4	Power
+9	6	Power
+9	7	Power
+9	9	Power
+10	3	Power

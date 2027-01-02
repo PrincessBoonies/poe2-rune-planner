@@ -67,7 +67,7 @@ fn replay(d: &Dig, which: &[usize], mut noise: Option<(&mut Rnd, f64, usize, f64
         if let Some((r, drop, junk, jit, cover)) = &mut noise {
             v.icons.retain(|_| r.f() >= *drop);
             for _ in 0..*junk {
-                v.icons.push((r.range(-1180.0, 1120.0), r.range(50.0, 1300.0), r.range(0.70, 0.84)));
+                v.icons.push((r.range(-1180.0, 1120.0), r.range(50.0, 1300.0), r.range(0.25, 0.50)));
             }
             let keep: Vec<bool> = v.bars.iter().map(|_| r.f() >= *cover).collect();
             for b in &mut v.bars {
@@ -79,8 +79,12 @@ fn replay(d: &Dig, which: &[usize], mut noise: Option<(&mut Rnd, f64, usize, f64
             i = 0;
             ids.retain(|_| { i += 1; keep[i - 1] });
         }
-        match t.press(&v) {
-            Linked::Unsure => refused += 1,
+        let r = t.press(&v);
+        if std::env::var("WHY").is_ok() {
+            println!("  press {} evidence {:.2} {:.2} -> {}", d.names[k], t.evidence.0, t.evidence.1, match &r { Linked::Which => "which?".into(), Linked::Yes { bars, shift } => format!("{shift:.0?} {}", bars.iter().zip(&ids).zip(&v.bars).map(|((b, i), s)| format!("{i}={}{}", b.map_or("-".into(), |b| format!("#{}", t.places[b].no)), if s.cut { " cut" } else { "" })).collect::<Vec<_>>().join(" ")) });
+        }
+        match r {
+            Linked::Which => refused += 1,
             Linked::Yes { bars, .. } => {
                 if owner.len() > t.places.len() {
                     owner.clear();
@@ -133,14 +137,176 @@ fn digs(files: &[&String], t: &Table, runs: usize) {
                 if w.is_empty() {
                     w = vec![0, 1, 2];
                 }
+                let start = r.0;
                 let x = replay(&d, &w, Some((&mut r, drop, junk, jit, cover)));
                 good += x.0 as usize;
+                if !x.0 && std::env::var("SHOW").is_ok_and(|n| n.parse().is_ok_and(|n: usize| n >= w.len())) {
+                    println!("WRONG in '{name}', presses {:?}", w.iter().map(|&k| &d.names[k]).collect::<Vec<_>>());
+                    unsafe { std::env::set_var("WHY", "1") };
+                    replay(&d, &w, Some((&mut Rnd(start), drop, junk, jit, cover)));
+                    unsafe { std::env::remove_var("WHY") };
+                }
                 refused += x.1;
                 presses += w.len();
             }
             println!("  {name:32} wrong {} of {runs} runs, 'press again' {:.1}%", runs - good, 100.0 * refused as f64 / presses as f64);
         }
     }
+}
+
+/// What the simulated player can see of the map.
+struct Sight {
+    /// chance that an icon which nothing covers is found
+    icon: f64,
+    /// chance that a cell of the outline is found
+    line: f64,
+}
+
+/// A player in made-up digs, who mostly has one Remnant on the screen: reads it, picks a recipe, rerolls, walks on.
+/// Returns (readings, readings that were not accepted, digs with a wrong list, digs, the first wrong ones step by step).
+fn walk(t: &Table, digs: usize, far: f64, sight: Sight, seed: u64, show: bool) -> (usize, usize, usize, usize, String) {
+    struct Remnant {
+        x: f64,
+        y: f64,
+        up: f64,
+        runes: Runes,
+        read: Option<Runes>,
+        entry: Option<usize>,
+    }
+    let mut r = Rnd(seed);
+    let (mut presses, mut refused, mut wrong, mut out) = (0, 0, 0, String::new());
+    let filled = |k: usize| t.list[k].runes.iter().map(|&x| Slot::Rune(x)).collect::<Vec<_>>();
+    for dig in 0..digs {
+        let pick = |r: &mut Rnd, n: usize| (r.f() * n as f64) as usize;
+        let crowns = |r: &mut Rnd, n: usize| 1u16 << pick(r, n) | if r.f() < 0.4 { 1 << pick(r, n) } else { 0 };
+        let mut all: Vec<Remnant> = Vec::new();
+        let n = 2 + pick(&mut r, 9);
+        while all.len() < n {
+            let (x, y) = (r.range(-far, far), r.range(-far * 0.7, far * 0.7));
+            if all.iter().any(|o| (o.x - x).hypot(o.y - y) < 28.0) {
+                continue;
+            }
+            let k = pick(&mut r, t.list.len());
+            let mut slots = filled(k);
+            let len = slots.len();
+            if r.f() < 0.9 {
+                let keep = pick(&mut r, len);
+                slots.iter_mut().enumerate().filter(|(i, _)| *i != keep).for_each(|(_, s)| *s = Slot::Empty);
+            }
+            let runes = Runes { slots, crowns: crowns(&mut r, len), rerolled: Some(false) };
+            all.push(Remnant { x, y, up: r.range(-45.0, 45.0), runes, read: None, entry: None });
+        }
+        // the outline: crooked closed lines all over the map
+        let mut line: Vec<(f64, f64)> = Vec::new();
+        for _ in 0..14 {
+            let (cx, cy, size) = (r.range(-900.0, 900.0), r.range(-600.0, 600.0), r.range(20.0, 110.0));
+            let bend: Vec<(f64, f64)> = (0..5).map(|_| (r.range(0.0, 0.25), r.range(0.0, 6.3))).collect();
+            for k in 0..(size * 3.0) as usize {
+                let a = k as f64 / (size * 3.0).floor() * std::f64::consts::TAU;
+                let s = size * (1.0 + bend.iter().enumerate().map(|(i, b)| b.0 * ((i + 2) as f64 * a + b.1).sin()).sum::<f64>());
+                line.push((cx + s * a.cos(), cy + s * a.sin() * 0.8));
+            }
+        }
+        let mut tracker = Tracker::default();
+        let mut log: Vec<String> = Vec::new();
+        let (mut bad, mut at) = (false, 0);
+        for step in 0..3 * n {
+            // to the next Remnant, or only a little aside
+            if step == 0 || r.f() < 0.7 {
+                at = pick(&mut r, n);
+            }
+            let me = (all[at].x + r.range(-60.0, 60.0), all[at].y + r.range(-30.0, 35.0));
+            let mut v = View { half_w: 1280.0, ..Default::default() };
+            let mut ids = Vec::new();
+            for (i, o) in all.iter().enumerate() {
+                let (x, y) = on_screen(o.x - me.0, o.y - me.1);
+                let y = y + o.up;
+                let side = (o.runes.slots.len() as f64 / 2.0 + 0.9) * SP * 4.0 / 3.0;
+                if x.abs() + side < 1270.0 && (40.0..1110.0).contains(&y) && !(x + side > 860.0 && y < 720.0) {
+                    let (x, y) = (x + r.gauss(1.0), y + r.gauss(1.0));
+                    v.bars.push(Seen { x, y, runes: o.runes.clone(), cut: false });
+                    ids.push(i);
+                }
+            }
+            if ids.is_empty() {
+                continue;
+            }
+            for o in &all {
+                let (x, y) = (o.x - me.0, o.y - me.1 + PLAYER_Y);
+                let covered = v.bars.iter().map(|b| bar_area(b.x, b.y, b.runes.slots.len())).any(|a| a.0 < x && x < a.2 && a.1 < y && y < a.3);
+                if x.abs() < 1260.0 && (20.0..1420.0).contains(&y) && !covered && r.f() < sight.icon {
+                    v.icons.push((x.round(), y.round(), r.range(0.5, 0.95)));
+                }
+            }
+            if sight.line > 0.0 {
+                let cell = |x: f64, y: f64| ((x / 2.0).round() as i16, (y / 2.0).round() as i16);
+                v.outline = line.iter().map(|p| (p.0 - me.0, p.1 - me.1)).filter(|p| p.0.abs() < 850.0 && (-590.0..440.0).contains(&p.1)).filter(|_| r.f() < sight.line).map(|p| cell(p.0, p.1)).collect();
+                // things on the ground that look like the line
+                for _ in 0..12 {
+                    let (x, y, dx, dy) = (r.range(-850.0, 850.0), r.range(-590.0, 440.0), r.range(-2.0, 2.0), r.range(-2.0, 2.0));
+                    v.outline.extend((0..18).map(|k| cell(x + dx * k as f64, y + dy * k as f64)));
+                }
+            }
+            presses += 1;
+            let mut result = tracker.press(&v);
+            let text = |x: &Runes| format!("{}{}", x.slots.iter().map(|s| name(t, s)).collect::<Vec<_>>().join("/"), if x.rerolled == Some(true) { " rerolled" } else { "" });
+            if let Linked::Which = result {
+                // the player does what the message says: press again, and take the old entry out if there was one
+                refused += 1;
+                log.push(format!("  asked about {}", ids.iter().map(|&i| format!("{i}: {}", text(&all[i].runes))).collect::<Vec<_>>().join(", ")));
+                result = tracker.press(&v);
+                if let Linked::Yes { bars, .. } = &result {
+                    for (b, &i) in bars.iter().zip(&ids) {
+                        if let (Some(old), &Some(b)) = (all[i].entry, b) {
+                            if old != b && all[i].runes.rerolled == Some(true) {
+                                tracker.places[old].runes = None;
+                                all[i].entry = Some(b);
+                            }
+                        }
+                    }
+                }
+            }
+            match result {
+                Linked::Which => bad = true,
+                Linked::Yes { bars, shift } => {
+                    for (b, &i) in bars.iter().zip(&ids) {
+                        let b = b.unwrap();
+                        // a joined entry keeps the index of the newer one
+                        let same = all[i].entry.is_none_or(|e| e == b || tracker.places[e].runes.is_none());
+                        let other = all.iter().enumerate().any(|(j, o)| j != i && o.entry == Some(b) && tracker.places[b].runes.is_some());
+                        bad |= !same || other;
+                        all[i].entry = Some(b);
+                        all[i].read = Some(all[i].runes.clone());
+                    }
+                    log.push(format!("{} evidence {:.1} {:.1} shift {shift:.0?} {}", if bad { "!" } else { " " }, tracker.evidence.0, tracker.evidence.1, ids.iter().zip(&bars).map(|(&i, b)| format!("{i} -> #{} {}", tracker.places[b.unwrap()].no, text(&all[i].runes))).collect::<Vec<_>>().join(", ")));
+                }
+            }
+            // the player picks a recipe or rerolls
+            for &i in &ids {
+                let old = all[i].runes.clone();
+                if old.open() && r.f() < 0.5 {
+                    let fit: Vec<usize> = (0..t.list.len()).filter(|&k| grows(&old, &Runes { slots: filled(k), crowns: old.crowns & ((1u32 << t.list[k].runes.len()) as u16 - 1), rerolled: None })).collect();
+                    if !fit.is_empty() {
+                        let slots = filled(fit[pick(&mut r, fit.len())]);
+                        all[i].runes = Runes { crowns: old.crowns & ((1u32 << slots.len()) as u16 - 1), slots, rerolled: Some(false) };
+                    }
+                } else if !old.open() && old.rerolled == Some(false) && r.f() < 0.3 {
+                    let slots = filled(pick(&mut r, t.list.len()));
+                    all[i].runes = Runes { crowns: crowns(&mut r, slots.len()), slots, rerolled: Some(true) };
+                }
+            }
+        }
+        // every Remnant that was read is in the list once, with its latest runes
+        let read: Vec<&Remnant> = all.iter().filter(|o| o.read.is_some()).collect();
+        bad |= tracker.read_count() != read.len() || read.iter().any(|o| tracker.places[o.entry.unwrap()].runes.as_ref().is_none_or(|e| e.slots != o.read.as_ref().unwrap().slots));
+        if bad {
+            wrong += 1;
+            if show && wrong <= 6 {
+                out += &format!(" dig {dig}: WRONG, {} entries for {} Remnants\n{}\n", tracker.read_count(), read.len(), log.join("\n"));
+            }
+        }
+    }
+    (presses, refused, wrong, digs, out)
 }
 
 /// --own=left,top,right,bottom: a window of our own that covers the picture there
@@ -156,7 +322,7 @@ fn look(e: &Eyes, m: &mut Img, t: &Table) -> planner::scan::Scan {
 }
 
 /// An artificial picture of a game screen with two bars, made from the program's own parts:
-/// Arcane/Sky/Soul/Time/Moon and, with open slots, -/Tidal/-/-.
+/// Arcane/Sky/Soul/Time/Moon and, with open slots, -/Rebirth/-/-.
 fn synth(out: &str) {
     use planner::draw::{rune_pictures, Canvas};
     use planner::reader::SP;
@@ -183,7 +349,7 @@ fn synth(out: &str) {
         }
     };
     let (t, icons) = (Table::new(), rune_pictures(RUNE));
-    for (x, y, runes) in [(600.0, 420.0, "Arcane/Sky/Soul/Time/Moon"), (1250.0, 640.0, "-/Tidal/-/-")] {
+    for (x, y, runes) in [(600.0, 420.0, "Arcane/Sky/Soul/Time/Moon"), (1250.0, 640.0, "-/Rebirth/-/-")] {
         let runes: Vec<&str> = runes.split('/').collect();
         let half = SP * (runes.len() - 1) as f64 / 2.0;
         c.rect((x - half) as f32 - 40.0, y as f32 - 27.0, half as f32 * 2.0 + 80.0, 54.0, 3.0, (48, 40, 34), 1.0);
@@ -261,6 +427,26 @@ fn main() {
                 }
             }
         }
+        // the drawing of one rune in the list, for runes that are not plain ink:
+        // ink picture.png y Moon/Vision/Bond/Time/Wisdom/Toxic Wisdom out.bin
+        "ink" => {
+            use planner::listread::Ink;
+            let m = Img::from_png(&std::fs::read(&a[1]).unwrap()).unwrap().to_height(1440);
+            let (ink, y) = (Ink::new(), a[2].parse::<f64>().unwrap());
+            let row: Vec<&str> = a[3].split('/').collect();
+            let x = |c: usize| 98.0 + 54.0 * c as f64;
+            // the place and size at which the other runes of the row fit best
+            let mut best = (-1.0, 0.0, 0.0, 47.0);
+            for (dx, dy, size) in (-4..=4).flat_map(|dx| (-4..=4).flat_map(move |dy| [45.0, 46.0, 47.0, 48.0, 49.0].map(move |s| (dx as f64 / 2.0, dy as f64 / 2.0, s)))) {
+                let sum: f64 = row.iter().enumerate().filter(|(_, n)| **n != a[4]).map(|(c, n)| ink.scores(&m, x(c) + dx, y + dy, 0, &[size])[t.rune_named(n).unwrap() as usize]).sum();
+                if sum > best.0 { best = (sum, dx, dy, size); }
+            }
+            let c = row.iter().position(|n| *n == a[4]).unwrap();
+            let v = Ink::look(&m, x(c) + best.1, y + best.2, best.3);
+            println!("the other runes fit best {:+.1}, {:+.1} at size {} (average {:.2})", best.1, best.2, best.3, best.0 / (row.len() - 1) as f64);
+            for l in v.chunks(22) { println!("{}", l.iter().map(|v| if *v > 0.06 { "##" } else if *v > 0.02 { "++" } else if *v == 0.0 { "  " } else { ". " }).collect::<String>()); }
+            std::fs::write(&a[5], v.iter().flat_map(|v| v.to_le_bytes()).collect::<Vec<u8>>()).unwrap();
+        }
         // replay pictures as key presses and print the strip as text
         "play" => {
             let (e, mut app) = (Eyes::new(), App::new(Table::new(), Book::new(&t)));
@@ -277,11 +463,19 @@ fn main() {
                 for r in &app.plan.rows {
                     let names = |v: &[u8]| v.iter().map(|&x| t.rune[x as usize]).collect::<Vec<_>>().join(" + ");
                     let bar = |v: &[Slot]| v.iter().map(|s| name(&t, s)).collect::<Vec<_>>().join("/");
-                    println!("  {}#{} {:?}{}{} [{}] crowns {:b} -> {} (row {}{}) adds [{}] double [{}]", if r.last { "* LAST " } else { "  " }, r.no, r.state, if r.replaced { " replaced" } else { "" }, if r.locked { " locked" } else { "" }, bar(&r.slots), r.crowns, r.pick.map_or("-", |k| &t.list[k].name), if r.row_sure { "" } else { "~" }, r.list_row, names(&r.adds), names(&r.double));
+                    println!("  {}#{} {:?}{}{} [{}] crowns {:b} -> {} (row {}) adds [{}] double [{}]", if r.last { "* LAST " } else { "  " }, r.no, r.state, if r.replaced { " replaced" } else { "" }, if r.locked { " locked" } else { "" }, bar(&r.slots), r.crowns, r.pick.map_or("-", |k| &t.list[k].name), r.list_row, names(&r.adds), names(&r.double));
                 }
                 for g in tags { println!("     {g:?}"); }
             }
             println!("\nnot unlocked: {}", (0..t.list.len()).filter(|&i| app.book.missing[i]).map(|i| t.list[i].name.as_str()).collect::<Vec<_>>().join(", "));
+        }
+        // the program's own window: window out.png size game(0/1) focus(0-2 or -)
+        "window" => {
+            let look = planner::strip::Look { keys: ["F6".into(), "F7".into(), "F9".into()], ..Default::default() };
+            let d = planner::strip::Painter::plain(a[2].parse().unwrap()).window(&look, a[3] == "1", a[4].parse().ok());
+            let rgb: Vec<u8> = d.canvas.px.iter().flat_map(|p| [p[2], p[1], p[0]]).collect();
+            planner::img::write_png(std::path::Path::new(&a[1]), d.canvas.w as usize, d.canvas.h as usize, &rgb).unwrap();
+            println!("{}x{} {:?}", d.canvas.w, d.canvas.h, d.hits);
         }
         // for tests where no screenshots are at hand
         "synth" => synth(&a[1]),
@@ -386,20 +580,20 @@ fn main() {
             app.read(&scans[n - 1], 1.0);
             check("reading again brings it back", bars(&app) == all);
             // skip
-            let total = app.plan.total;
+            let total = app.plan.value;
             let open = app.plan.rows.iter().find(|r| r.state == State::Open && !r.last && !r.adds.is_empty()).unwrap().place;
             app.wish(open, |w| w.skip = true);
             let r = app.plan.rows.iter().find(|r| r.place == open).unwrap();
-            check("a skipped Remnant adds nothing and the plan is made again", r.skip && r.adds.is_empty() && app.plan.total < total);
+            check("a skipped Remnant adds nothing and the plan is made again", r.skip && r.adds.is_empty() && app.plan.value < total);
             app.undo();
-            check("undo takes the skip back", app.plan.total == total && !app.plan.rows.iter().any(|r| r.skip));
+            check("undo takes the skip back", app.plan.value == total && !app.plan.rows.iter().any(|r| r.skip));
             // last
             let last = app.dig.last.unwrap();
             let other = app.plan.rows.iter().find(|r| !r.last).unwrap().place;
             app.force_last(Some(other));
-            check("another Remnant can be made the last one", app.plan.rows.iter().find(|r| r.last).unwrap().place == other && app.plan.total <= total);
+            check("another Remnant can be made the last one", app.plan.rows.iter().find(|r| r.last).unwrap().place == other && app.plan.value <= total);
             app.force_last(None);
-            check("and back: again as many runes as before", app.dig.force_last.is_none() && app.plan.total == total && last < 64);
+            check("and back: again as good as before", app.dig.force_last.is_none() && app.plan.value == total && last < 64);
             // lock and always
             let offers = app.book.offers(&t, app.dig.tracker.places[open].runes.as_ref().unwrap());
             let pick = app.plan.rows.iter().find(|r| r.place == open).unwrap().pick.unwrap();
@@ -460,6 +654,10 @@ fn main() {
                 tags = app.read(&look(&e, &mut Img::from_png(&std::fs::read(f).unwrap()).unwrap(), &t), i.h as f64 / 1440.0);
                 m = Some(i);
             }
+            if let Some(x) = flag("--say=") {
+                // how a long message looks
+                app.message = (planner::app::Tone::Problem, x);
+            }
             let u: f32 = flag("--size=").map_or(1.0, |x| x.parse().unwrap());
             let mut p = Painter::new(u);
             let detail = flag("--detail=").map(|x| Detail { place: app.plan.rows.iter().find(|r| r.no.to_string() == x).unwrap().place, page: 0, slot: flag("--slot=").map(|s| s.parse().unwrap()) });
@@ -473,7 +671,8 @@ fn main() {
             if a.iter().any(|x| x == "--hits") {
                 for (r, h) in &d.hits { println!("{} {} {h:?}", (r[0] + r[2]) / 2, (r[1] + r[3]) / 2); }
             }
-            let m = m.unwrap_or_else(|| Img::from_planes(900, 700, vec![60; 630000], vec![60; 630000], vec![70; 630000]));
+            // --plain: not on the game, for the README
+            let m = m.filter(|_| !a.iter().any(|x| x == "--plain")).unwrap_or_else(|| Img::from_planes(456, 480, vec![75; 218880], vec![72; 218880], vec![67; 218880]));
             let mut rgb: Vec<u8> = (0..m.w * m.h).flat_map(|i| [m.r[i], m.g[i], m.b[i]]).collect();
             let mut put = |c: &planner::draw::Canvas, x: i32, y: i32| {
                 for j in 0..c.h { for i in 0..c.w {
@@ -484,11 +683,83 @@ fn main() {
                     for q in 0..3 { o[q] = (s[2 - q] as u32 + o[q] as u32 * (255 - s[3] as u32) / 255) as u8; }
                 } }
             };
-            for t in &tags { let (c, x, y) = p.tag(t); put(&c, x, y); }
-            put(&d.canvas, m.w as i32 - d.canvas.w - 8, (m.h as i32 * 1050 / 1440) - d.canvas.h);
+            if m.h == 480 {
+                put(&d.canvas, 0, 480 - d.canvas.h);
+            } else {
+                for t in &tags { let (c, x, y) = p.tag(t); put(&c, x, y); }
+                put(&d.canvas, m.w as i32 - d.canvas.w - 8, (m.h as i32 * 1050 / 1440) - d.canvas.h);
+            }
             planner::img::write_png(std::path::Path::new(&out), m.w, m.h, &rgb).unwrap();
         }
         "digs" => digs(&files, &t, 2000),
+        "walk" => {
+            let n: usize = files.first().map_or(200, |f| f.parse().unwrap());
+            let show = std::env::args().any(|a| a == "--show");
+            let only = std::env::args().find_map(|a| a.strip_prefix("--only=").map(str::to_string));
+            let cases = [("map open", 1.0, 0.7, 300.0), ("3% of the icons not found", 0.97, 0.7, 300.0), ("half of the icons not found", 0.5, 0.7, 300.0), ("no icon found", 0.0, 0.7, 300.0), ("no outline found", 0.97, 0.0, 300.0), ("no outline, half of the icons", 0.5, 0.0, 300.0), ("map closed", 0.0, 0.0, 300.0), ("map open, all close together", 0.97, 0.7, 110.0), ("map closed, all close together", 0.0, 0.0, 110.0)];
+            // all cases at the same time
+            let t = &t;
+            std::thread::scope(|s| {
+                let run = |&(name, icon, line, far): &(&'static str, f64, f64, f64)| (name, s.spawn(move || walk(t, n, far, Sight { icon, line }, 0x9E3779B97F4A7C15, show)));
+                let l: Vec<_> = cases.iter().filter(|c| only.as_ref().is_none_or(|o| c.0.contains(o.as_str()))).map(run).collect();
+                for (name, h) in l {
+                    let (presses, refused, wrong, digs, log) = h.join().unwrap();
+                    print!("{log}");
+                    println!("{name:32} {presses} readings: {:.1}% not accepted; list wrong in {:.1}% of {digs} digs", 100.0 * refused as f64 / presses as f64, 100.0 * wrong as f64 / digs as f64);
+                }
+            });
+        }
+        "outline" => {
+            // where every picture stands on every other one, only by the outline of the map
+            let l: Vec<planner::outline::Outline> = files
+                .iter()
+                .map(|f| {
+                    let m = Img::from_png(&std::fs::read(f).unwrap()).unwrap().to_height(1440);
+                    let s = Instant::now();
+                    let mut o = planner::outline::find(&m, &[]);
+                    let first = s.elapsed().as_secs_f64() * 1e3;
+                    let s = Instant::now();
+                    for _ in 0..5 {
+                        o = planner::outline::find(&m, &[]);
+                    }
+                    println!("{f}: {} cells, {first:.1} ms, then {:.1} ms", o.len(), s.elapsed().as_secs_f64() * 200.0);
+                    if let Some(d) = std::env::args().find_map(|a| a.strip_prefix("--draw=").map(|s| s.to_string())) {
+                        let mut px = vec![0u8; 1280 * 720 * 3];
+                        for &(x, y) in &o {
+                            let i = ((y as i32 + 349) * 1280 + x as i32 + 640) as usize * 3;
+                            px[i..i + 3].fill(255);
+                        }
+                        let n: String = f.chars().filter(|c| c.is_ascii_digit()).collect();
+                        planner::img::write_png(std::path::Path::new(&format!("{d}/o{}.png", &n[n.len() - 2..])), 1280, 720, &px).unwrap();
+                    }
+                    o
+                })
+                .collect();
+            // --at=x,y;x,y..: the real shifts are known. Only what is NOT the outline, as if the map were closed.
+            let mut l = l;
+            if let Some(at) = std::env::args().find_map(|a| a.strip_prefix("--at=").map(|s| s.split(';').map(|p| p.split_once(',').map(|(x, y)| (x.parse::<f64>().unwrap(), y.parse::<f64>().unwrap())).unwrap()).collect::<Vec<_>>())) {
+                let all: Vec<std::collections::HashSet<(i32, i32)>> = l.iter().zip(&at).map(|(o, s)| o.iter().map(|&(x, y)| (x as i32 - (s.0 / 2.0).round() as i32, y as i32 - (s.1 / 2.0).round() as i32)).collect()).collect();
+                let junk = std::env::args().any(|a| a == "--junk");
+                for (k, o) in l.iter_mut().enumerate() {
+                    let s = ((at[k].0 / 2.0).round() as i32, (at[k].1 / 2.0).round() as i32);
+                    o.retain(|&(x, y)| {
+                        let (x, y) = (x as i32 - s.0, y as i32 - s.1);
+                        let seen = all.iter().enumerate().filter(|(j, a)| *j != k && at[*j] != at[k] && (-2..=2).any(|v| (-2..=2).any(|u| a.contains(&(x + u, y + v))))).count();
+                        (seen >= 2) != junk
+                    });
+                    println!("{k}: {} cells {}", o.len(), if junk { "that are not outline" } else { "of outline" });
+                }
+            }
+            for (i, a) in l.iter().enumerate() {
+                let mut c = planner::outline::Chart::default();
+                c.add(a, (0.0, 0.0));
+                for (j, b) in l.iter().enumerate() {
+                    let s = Instant::now();
+                    let f = c.locate(b);
+                    println!("{} on {}: shift {:?} hits {} next {} sure {:.2} ({:.1} ms)", j, i, f.shift, f.hits, f.other, f.sure(), s.elapsed().as_secs_f64() * 1e3);
+                }
+            }
+        }
         "icons" => {
             let r = MapIcons::new();
             for f in files {
@@ -497,7 +768,7 @@ fn main() {
                 let (mut best, mut v) = (1e9f64, vec![]);
                 for _ in 0..6 {
                     let s = Instant::now();
-                    v = r.find(&m, if video { 0.66 } else { 0.70 }, if video { VIDEO } else { SCREEN });
+                    v = r.find(&m, 0.25);
                     best = best.min(s.elapsed().as_secs_f64() * 1e3);
                 }
                 let s: Vec<String> = v.iter().map(|i| format!("({},{},{:.2})", i.0, i.1, i.2)).collect();

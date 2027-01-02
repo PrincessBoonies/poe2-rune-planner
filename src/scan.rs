@@ -1,10 +1,11 @@
 //! One picture of the screen in, everything the program needs to know out.
 use crate::img::Img;
 use crate::listread::{self, Ink, ListRead};
-use crate::mapicon::{MapIcons, SCREEN};
+use crate::mapicon::MapIcons;
+use crate::outline;
 use crate::reader::{self, Reader, Slot};
 use crate::recipes::Table;
-use crate::track::{Runes, Seen, View};
+use crate::track::{bar_area, Area, Runes, Seen, View};
 use std::time::Instant;
 
 pub struct Eyes {
@@ -19,7 +20,7 @@ pub struct Scan {
     pub list: Option<ListRead>,
     /// nothing but black: the game does not let itself be read in this display mode
     pub black: bool,
-    /// milliseconds: scaling, bars, map icons, recipe list
+    /// milliseconds: scaling, bars, map overlay, recipe list
     pub ms: [f64; 4],
     /// bars with a part that is covered or outside the screen
     pub unclear: usize,
@@ -67,7 +68,7 @@ impl Eyes {
         o.ms[1] = lap();
         let half = big.w as f64 / 2.0;
         o.view.half_w = half;
-        o.view.icons = self.icons.find(big, 0.74, SCREEN).into_iter().map(|i| (i.0 - half, i.1, i.2)).collect();
+        o.view.icons = self.icons.find(big, 0.25).into_iter().map(|i| (i.0 - half, i.1, i.2)).collect();
         o.ms[2] = lap();
         o.list = listread::read(big, &self.ink, t);
         o.ms[3] = lap();
@@ -80,13 +81,17 @@ impl Eyes {
             o.view.covered.push((f(a[0]) - half, f(a[1]), f(a[2]) - half, f(a[3])));
         }
         const K: f64 = 4.0 / 3.0;
+        let _ = lap();
+        let areas: Vec<Area> = bars.iter().map(|b| bar_area(b.cx * K - small.w as f64 / 2.0 * K, b.cy * K, b.slots.len())).chain(o.view.covered.iter().copied()).collect();
+        o.view.outline = outline::find(big, &areas);
+        o.ms[2] += lap();
         for b in bars {
             let filled = !b.slots.contains(&Slot::Empty);
             let runes: Vec<u8> = b.slots.iter().filter_map(|s| if let Slot::Rune(r) = s { Some(*r) } else { None }).collect();
             // a filled bar is complete if it is a real recipe or if the buttons at both ends are visible
             let real = filled && runes.len() == b.slots.len() && t.find(&runes).is_some();
-            // the place behind either end is covered by a window: there may be more slots below it
-            let (x, y, side) = (b.cx * K - small.w as f64 / 2.0 * K, b.cy * K, (b.slots.len() as f64 / 2.0 + 1.0) * reader::SP * K);
+            // an end of the bar is covered by a window: there may be more slots below it
+            let (x, y, side) = (b.cx * K - small.w as f64 / 2.0 * K, b.cy * K, (b.slots.len() as f64 / 2.0 + 0.35) * reader::SP * K);
             let hidden = o.view.covered.iter().any(|a| x + side > a.0 && x - side < a.2 && y + 34.0 > a.1 && y - 34.0 < a.3);
             let cut = !real && (b.cut || !b.ends && (filled || hidden));
             o.unclear += cut as usize;
@@ -95,6 +100,7 @@ impl Eyes {
             o.view.bars.push(Seen { x: b.cx * K - small.w as f64 / 2.0 * K, y: b.cy * K, runes: Runes { slots: b.slots, crowns: b.crowns, rerolled: b.rerolled }, cut });
         }
         o.notes.push(format!("map icons {}", o.view.icons.iter().map(|i| format!("({:.0},{:.0} {:.2})", i.0 + half, i.1, i.2)).collect::<Vec<_>>().join(" ")));
+        o.notes.push(format!("map outline {} cells", o.view.outline.len()));
         if let Some(l) = &o.list {
             o.notes.push(format!("recipe list: first rune {:?}, crowns {:b}", l.pre.map(|p| (p.0 + 1, t.rune[p.1 as usize])), l.crowns));
             o.notes.extend(l.rows.iter().map(|r| format!("  y {:.0} {} ({:.2} +{:.2})", r.y, t.list[r.recipe].name, r.score, r.lead)));

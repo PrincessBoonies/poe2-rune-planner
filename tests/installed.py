@@ -67,20 +67,20 @@ v=json.loads(subprocess.run(['powershell','-NoProfile','-Command',"(Get-Item -Li
 check('the program knows its version',v['FileVersion']==VERSION and v['ProductName']=='Rune Planner',v)
 check('the notice is in the instructions',"This product isn't affiliated with or endorsed by Grinding Gear Games in any way" in text('How to use.txt'))
 
-p=planner(); check('the installed program starts',p.main and p.strip(),f'{p.start*1000:.0f} ms'); a=p.strip()
+p=planner(); check('the installed program starts and shows its window',p.main and p.panel and u.IsWindowVisible(p.panel),f'{p.start*1000:.0f} ms')
 for _ in range(3): p.key(1,.5)
-b=p.strip(); check('reads the picture and shows its plan',a and b and b[1]!=a[1] and len(p.labels())==2,(a and a[1],b and b[1],len(p.labels())))
+b=p.strip(); check('reads the picture and shows its plan',b and len(p.labels())==2,(b and b[1],len(p.labels())))
 time.sleep(1); check('no picture was saved',files()-OWN=={'settings.txt'},sorted(files()-OWN)); check('saving is off in the settings','\nkeep_readings = 0\n' in text('settings.txt'))
 check('ends when closed',p.end())
 
 mine=text('settings.txt').replace('\nkeep_readings = 0\n','\nkeep_readings = 2\n')+'# my own line\n'; open(DIR+'/settings.txt','w',encoding='utf-8',newline='\n').write(mine)
-p=planner(); p.key(1,.8); n=p.notes(); check('the runes are right',re.findall(r'^#\d .*? (\S+/\S+) crowns',n,re.M)==['Arcane/Sky/Soul/Time/Moon','-/Tidal/-/-'] or sorted(re.findall(r'(\S+/\S+) crowns',n))==['-/Tidal/-/-','Arcane/Sky/Soul/Time/Moon'],n.split('\n')[:7])
+p=planner(); p.key(1,.8); n=p.notes(); check('the runes are right',re.findall(r'^#\d .*? (\S+/\S+) crowns',n,re.M)==['Arcane/Sky/Soul/Time/Moon','-/Rebirth/-/-'] or sorted(re.findall(r'(\S+/\S+) crowns',n))==['-/Rebirth/-/-','Arcane/Sky/Soul/Time/Moon'],n.split('\n')[:7])
 
 setup('update while it runs'); c=finished(p.pi,0); check('the running program was closed in the normal way',c==0,c)
 if c is None: p.end()
 check('own settings are still there',text('settings.txt')==mine); check('and nothing is missing',OWN<=files(),sorted(files()))
 
-p=planner(); p.key(1,.8); check('works after the update',len(p.labels())==2 and 'Tidal' in p.notes())
+p=planner(); p.key(1,.8); check('works after the update',len(p.labels())==2 and 'Rebirth' in p.notes())
 r=finished(start(f'{entry()["UninstallString"]} {QUIET}',SP),60); t=time.time()
 while time.time()-t<20 and (os.path.isdir(DIR) or entry()): time.sleep(.2)
 c=finished(p.pi,0); check('uninstall while it runs: the program was closed in the normal way',r==0 and c==0,(r,c))

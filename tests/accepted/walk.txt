@@ -1,0 +1,9 @@
+map open                         1043 readings: 0.0% not accepted; list wrong in 0.0% of 60 digs
+3% of the icons not found        1024 readings: 0.0% not accepted; list wrong in 0.0% of 60 digs
+half of the icons not found      1078 readings: 0.0% not accepted; list wrong in 0.0% of 60 digs
+no icon found                    1069 readings: 0.1% not accepted; list wrong in 0.0% of 60 digs
+no outline found                 1002 readings: 0.1% not accepted; list wrong in 0.0% of 60 digs
+no outline, half of the icons    931 readings: 2.8% not accepted; list wrong in 0.0% of 60 digs
+map closed                       964 readings: 7.6% not accepted; list wrong in 3.3% of 60 digs
+map open, all close together     1129 readings: 0.0% not accepted; list wrong in 0.0% of 60 digs
+map closed, all close together   1005 readings: 3.6% not accepted; list wrong in 0.0% of 60 digs

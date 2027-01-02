@@ -19,8 +19,8 @@ const RADIUS: f32 = 9.4;
 /// The runes as ink drawings.
 pub struct Ink {
     t: Vec<Vec<f32>>,
-    /// the Opulent rune is also drawn embossed in gold: (rune, drawing)
-    gold: (usize, Vec<f32>),
+    /// two runes are drawn embossed: Opulent in gold, Wisdom in silver (rune, drawing)
+    metal: Vec<(usize, Vec<f32>)>,
 }
 
 /// Average 0 and length 1 inside a circle, 0 outside (there is the frame of the tile).
@@ -63,12 +63,15 @@ impl Ink {
                 inside(v.iter().zip(&c).map(|(a, b)| a / b).collect())
             })
             .collect();
-        let gold = include_bytes!("../assets/opulent_gold.bin").chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect();
-        Ink { t, gold: (Table::new().rune_named("Opulent").unwrap() as usize, gold) }
+        // made with: check ink
+        let metal = [("Opulent", &include_bytes!("../assets/opulent_gold.bin")[..]), ("Wisdom", &include_bytes!("../assets/wisdom_silver.bin")[..])]
+            .map(|(n, b)| (Table::new().rune_named(n).unwrap() as usize, b.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect()))
+            .into();
+        Ink { t, metal }
     }
 
     /// How dark is every cell compared with the wood around it?
-    fn look(m: &Img, cx: f64, cy: f64, size: f64) -> Vec<f32> {
+    pub fn look(m: &Img, cx: f64, cy: f64, size: f64) -> Vec<f32> {
         let st = size / N as f64;
         let px = |c: f64, k: usize, max: usize| ((c - size / 2.0 + (k as f64 + 0.5) * st / 2.0 - 0.5).round() as i64).clamp(0, max as i64 - 1) as usize;
         let xs: Vec<usize> = (0..N * 2).map(|k| px(cx, k, m.w)).collect();
@@ -96,8 +99,9 @@ impl Ink {
                     for (o, t) in best.iter_mut().zip(&self.t) {
                         *o = o.max(dot(&v, t));
                     }
-                    let g = &mut best[self.gold.0];
-                    *g = g.max(dot(&v, &self.gold.1));
+                    for (k, t) in &self.metal {
+                        best[*k] = best[*k].max(dot(&v, t));
+                    }
                 }
             }
         }

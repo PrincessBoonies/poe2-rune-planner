@@ -1,5 +1,6 @@
 pub mod img;
 pub mod mapicon;
+pub mod outline;
 pub mod reader;
 pub mod recipes;
 pub mod track;

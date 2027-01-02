@@ -2,6 +2,7 @@
 //! Works on a picture with a height of 1080 pixels (other sizes are scaled first).
 //! It compares small pictures, there is no text reading.
 use crate::img::{par, Img};
+use crate::recipes::{Starts, Table};
 use std::f64::consts::PI;
 
 /// distance between two slots
@@ -104,6 +105,8 @@ pub struct Reader {
     liquid_full: [Tpl; 1],
     ring: Vec<f32>,
     runes: Vec<Vec<f32>>,
+    /// the kinds of bars that exist in the game
+    starts: Starts,
 }
 
 fn normed(mut v: Vec<f32>) -> Vec<f32> {
@@ -392,6 +395,7 @@ impl Reader {
             liquid_full: [Tpl::new(&e.l, e.w, 28, 15, 42, 40)],
             ring: ring_line(&e, 49.5, 90.5),
             runes,
+            starts: Table::new().starts,
         }
     }
 
@@ -488,6 +492,39 @@ impl Reader {
         best
     }
 
+    /// Bright ground beside an open bar can look like more slots at its left end, with something in them that is no rune.
+    /// A bar comes with one rune, so the kinds of bars in the game tell which slots are real. Not sure = `cut`.
+    fn trim(&self, m: &Img, b: &mut Bar) {
+        let lit: Vec<usize> = (0..b.slots.len()).filter(|&i| b.slots[i] != Slot::Empty).collect();
+        let extra = b.slots.iter().take_while(|s| **s == Slot::Unknown).count();
+        let (Some(&at), true) = (lit.last(), extra > 0 && lit.len() == extra + 1 && lit.len() < b.slots.len()) else { return };
+        let Slot::Rune(r) = b.slots[at] else { return };
+        let kinds: Vec<usize> = (0..=extra).filter(|&k| self.starts.has(b.slots.len() - k, at - k, r)).collect();
+        let k = match kinds[..] {
+            [] => return,
+            [k] => k,
+            // the Liquid Verisium picture stands over the middle
+            _ => match kinds.iter().copied().filter(|&k| self.liquid(m, b.cx + k as f64 * SP / 2.0, b.cy) >= 0.6).collect::<Vec<_>>()[..] {
+                [k] => k,
+                _ => {
+                    b.cut = true;
+                    return;
+                }
+            },
+        };
+        b.slots.drain(..k);
+        b.slots[..extra - k].fill(Slot::Empty);
+        b.score.drain(..k);
+        b.crowns >>= k;
+        b.cx += k as f64 * SP / 2.0;
+    }
+
+    /// likeness of the Liquid Verisium picture over the middle of a bar
+    fn liquid(&self, m: &Img, cx: f64, cy: f64) -> f64 {
+        let at = |dx, dy| self.liquid_full[0].at(m, cx as i32 - 21 + dx, cy as i32 - 75 + dy);
+        (-4..=4).flat_map(|dy| (-4..=4).map(move |dx| (dx, dy))).map(|(dx, dy)| at(dx, dy)).fold(-1.0, f64::max)
+    }
+
     /// Every rune bar in a picture that is 1080 pixels high.
     pub fn read(&self, m: &Img) -> Vec<Bar> {
         let (p, w, h) = m.half();
@@ -545,17 +582,11 @@ impl Reader {
             }
         }
         for b in &mut bars {
-            for dy in -4..=4 {
-                for dx in -4..=4 {
-                    b.liquid = b.liquid.max(self.liquid_full[0].at(m, b.cx as i32 - 21 + dx, b.cy as i32 - 75 + dy));
-                }
-            }
+            self.trim(m, b);
+            b.liquid = self.liquid(m, b.cx, b.cy);
             if b.liquid < 0.6 && b.cy >= 112.0 {
                 // the picture stands over the middle of the whole bar: if it is beside ours, slots are covered
-                let beside = |k: i32| {
-                    let x = b.cx + k as f64 * SP / 2.0;
-                    (-4..=4).any(|dy| (-4..=4).any(|dx| self.liquid_full[0].at(m, x as i32 - 21 + dx, b.cy as i32 - 75 + dy) >= 0.7))
-                };
+                let beside = |k: i32| self.liquid(m, b.cx + k as f64 * SP / 2.0, b.cy) >= 0.7;
                 b.cut |= (1..=4).any(|k| beside(k) || beside(-k));
             }
             let side = (b.slots.len() - 1) as f64 / 2.0 * SP;

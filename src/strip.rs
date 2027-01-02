@@ -1,8 +1,9 @@
-//! Draws the strip and the small labels. Gives back where the buttons are.
+//! Draws the strip, the small labels and the program's own window. Gives back where the buttons are.
 use crate::app::{App, Tag, Tone};
-use crate::draw::{rune_pictures, Canvas, Color, Picture, Text};
+use crate::draw::{app_icon, rune_pictures, Canvas, Color, Picture, Text};
 use crate::plan::{gain, runes_of, Row, State};
 use crate::reader::Slot;
+use crate::recipes::NO_GROUP;
 
 const BACK: Color = (0x17, 0x18, 0x1C);
 const EDGE: Color = (0x44, 0x44, 0x44);
@@ -16,6 +17,7 @@ const BLUE: Color = (0x85, 0xB7, 0xEB);
 const PURPLE: Color = (0xAF, 0xA9, 0xEC);
 const ORANGE: Color = (0xF5, 0xA2, 0x5D);
 const BUTTON: Color = (0x2B, 0x2D, 0x34);
+const GREEN: Color = (0x7C, 0xC4, 0x8A);
 
 const NORMAL: i32 = 400;
 const BOLD: i32 = 600;
@@ -27,6 +29,7 @@ pub enum Hit {
     Undo,
     New,
     Settings,
+    HowTo,
     Exit,
     /// details of a Remnant
     Open(usize),
@@ -85,10 +88,16 @@ impl Painter {
         Painter { text: Text::new(), icons: rune_pictures((28.0 * u).round() as i32), u }
     }
 
+    /// Without the rune pictures, for the program's window.
+    pub fn plain(u: f32) -> Painter {
+        Painter { text: Text::new(), icons: Vec::new(), u }
+    }
+
     fn s(&self, v: f32) -> i32 {
         (v * self.u).round() as i32
     }
 
+    /// Colour of a rune on a bar: nearly as in the game.
     fn color(app: &App, r: u8) -> Color {
         if app.table.rune[r as usize] == "Opulent" {
             GOLD
@@ -97,6 +106,22 @@ impl Painter {
         } else {
             BLUE
         }
+    }
+
+    /// Colour for what a rune is worth: gold = one of the two best groups, purple = another group, blue = not named.
+    fn worth(app: &App, r: u8) -> Color {
+        match app.table.group[r as usize] {
+            0 | 1 => GOLD,
+            NO_GROUP => BLUE,
+            _ => PURPLE,
+        }
+    }
+
+    /// Best runes first.
+    fn by_worth(app: &App, runes: &[u8]) -> Vec<u8> {
+        let mut o = runes.to_vec();
+        o.sort_by_key(|&r| (app.table.group[r as usize], r));
+        o
     }
 
     fn pieces(&mut self, p: &mut Page, x: i32, y: i32, l: &[Piece], px: f32, max: i32) -> i32 {
@@ -111,13 +136,35 @@ impl Painter {
 
     fn rune_list(app: &App, runes: &[u8]) -> Vec<Piece> {
         let mut o = Vec::new();
-        for (i, &r) in runes.iter().enumerate() {
+        for (i, r) in Self::by_worth(app, runes).into_iter().enumerate() {
             if i > 0 {
                 o.push((" + ".into(), DIM));
             }
-            o.push((app.table.rune[r as usize].into(), Self::color(app, r)));
+            o.push((app.table.rune[r as usize].into(), Self::worth(app, r)));
         }
         o
+    }
+
+    /// The best runes of the last Remnant by name, as many as fit in one line, and how many more there are.
+    fn best_runes(&mut self, app: &App, px: i32, max: i32) -> Vec<Piece> {
+        let all = Self::by_worth(app, &runes_of(app.plan.runes));
+        let named = all.iter().take_while(|&&r| app.table.group[r as usize] != NO_GROUP).count();
+        for n in (1..=named).rev() {
+            let mut l: Vec<Piece> = Vec::new();
+            for &r in &all[..n] {
+                if !l.is_empty() {
+                    l.push((" \u{00B7} ".into(), DIM));
+                }
+                l.push((app.table.rune[r as usize].into(), Self::worth(app, r)));
+            }
+            if all.len() > n {
+                l.push((format!("  + {} more", all.len() - n), GREY));
+            }
+            if l.iter().map(|p| self.text.width(&p.0, px, NORMAL)).sum::<i32>() <= max {
+                return l;
+            }
+        }
+        Vec::new()
     }
 
     /// The bar as dots: the rune it came with is filled, gold marks stand over crowned slots.
@@ -171,6 +218,11 @@ impl Painter {
             let x = self.text.draw(&mut p.c, pad, p.y + self.s(24.0), &n, self.s(30.0), BOLD, WHITE) + self.s(10.0);
             self.text.draw(&mut p.c, x, p.y + self.s(15.0), "different runes on the last Remnant", small, NORMAL, WHITE);
             let mut y = p.y + self.s(33.0);
+            let best = self.best_runes(app, small, w - x - pad);
+            if !best.is_empty() {
+                self.pieces(p, x, y, &best, 13.0, w - x - pad + 2);
+                y += self.s(18.0);
+            }
             for l in self.text.wrap(msg, small, NORMAL, w - x - pad) {
                 self.text.draw(&mut p.c, x, y, &l, small, NORMAL, color);
                 y += self.s(18.0);
@@ -242,8 +294,8 @@ impl Painter {
                 let dots = r.adds.len() as i32 * self.s(11.0);
                 let name = self.text.fit(&app.table.list[k].name, px, NORMAL, max - dots - self.s(6.0));
                 self.text.draw(&mut p.c, x, mid, &name, px, NORMAL, if r.last { GOLD } else { WHITE });
-                for (i, &a) in r.adds.iter().enumerate() {
-                    p.c.disc((right - dots) as f32 + (i as f32 * 11.0 + 5.5) * self.u, mid as f32 + 1.5 * self.u, 4.3 * self.u, Self::color(app, a));
+                for (i, a) in Self::by_worth(app, &r.adds).into_iter().enumerate() {
+                    p.c.disc((right - dots) as f32 + (i as f32 * 11.0 + 5.5) * self.u, mid as f32 + 1.5 * self.u, 4.3 * self.u, Self::worth(app, a));
                 }
             } else {
                 self.pieces(p, x, mid, &sub, small, max);
@@ -271,7 +323,7 @@ impl Painter {
                 self.text.draw(&mut p.c, nx + self.s(6.0), a, tag, self.s(12.0), NORMAL, BLUE);
             }
             if r.state == State::Open && r.list_row > 0 && !r.skip {
-                sub.insert(0, (format!("row {}{}  \u{00B7}  ", if r.row_sure { "" } else { "~" }, r.list_row), GREY));
+                sub.insert(0, (format!("row {}  \u{00B7}  ", r.list_row), GREY));
             }
             if r.state != State::Unclear {
                 self.pieces(p, x, if name.is_empty() { mid } else { b }, &sub, small, max);
@@ -344,7 +396,7 @@ impl Painter {
             }
             p.hits.push(([0, y, w - self.s(34.0), y + h], Hit::Pick(k)));
             p.hits.push(([w - self.s(34.0), y, w, y + h], Hit::Star(k)));
-            let no = (i + 1).to_string();
+            let no = (1 + offers[..i].iter().map(|&o| app.table.rows(o)).sum::<usize>()).to_string();
             let nw = self.text.width(&no, small, NORMAL);
             self.text.draw(&mut p.c, pad + self.s(18.0) - nw, mid, &no, small, NORMAL, DIM);
             let adds = runes_of(gain(&app.table, &app.plan, r, k));
@@ -397,6 +449,60 @@ impl Painter {
         c.cover(&p.c);
         c.outline(8.0 * u, 1.0 * u, if look.clickable { BLUE } else { EDGE });
         // the last hit that contains a point wins, so small buttons come after the rows they sit in
+        Drawn { canvas: c, hits: p.hits }
+    }
+
+    /// The program's own window. `focus` = the button that the Enter key would press.
+    pub fn window(&mut self, look: &Look, game: bool, focus: Option<usize>) -> Drawn {
+        let (w, u) = (self.s(440.0), self.u);
+        let (pad, small, normal) = (self.s(22.0), self.s(13.0), self.s(14.0));
+        let mut p = Page { c: Canvas::new(w, self.s(600.0)), hits: Vec::new(), y: self.s(22.0) };
+        p.c.rect(0.0, 0.0, w as f32, 600.0 * u, 0.0, BACK, 1.0);
+        let icon = app_icon(self.s(44.0));
+        for (k, px) in icon.px.iter().enumerate().filter(|(_, px)| px[3] > 0) {
+            let (x, y) = (pad + k as i32 % icon.w, p.y + k as i32 / icon.w);
+            let o = &mut p.c.px[(y * w + x) as usize];
+            *o = std::array::from_fn(|i| (px[i] as u32 + o[i] as u32 * (255 - px[3] as u32) / 255).min(255) as u8);
+        }
+        let x = pad + icon.w + self.s(14.0);
+        let n = self.text.draw(&mut p.c, x, p.y + self.s(11.0), "Rune Planner", self.s(20.0), BOLD, WHITE);
+        self.text.draw(&mut p.c, n + self.s(8.0), p.y + self.s(13.0), env!("CARGO_PKG_VERSION"), small, NORMAL, DIM);
+        let y = p.y + self.s(35.0);
+        p.c.disc(x as f32 + 5.0 * u, y as f32 + 1.5 * u, 4.5 * u, if game { GREEN } else { DIM });
+        let t = if game { "Path of Exile 2 is running" } else { "Waiting for Path of Exile 2" };
+        self.text.draw(&mut p.c, x + self.s(17.0), y, t, normal, NORMAL, if game { WHITE } else { GREY });
+        p.y += self.s(66.0);
+        for (k, what) in look.keys.iter().zip(["read the Remnants on the screen", "hide or show the strip", "hold it to use the buttons on the strip"]) {
+            let kw = self.text.width(k, normal, BOLD) + self.s(16.0);
+            p.c.frame(pad as f32, p.y as f32, kw.max(self.s(44.0)) as f32, 24.0 * u, 5.0 * u, 1.0 * u, EDGE, BUTTON, 1.0);
+            self.text.draw(&mut p.c, pad + (kw.max(self.s(44.0)) - kw) / 2 + self.s(8.0), p.y + self.s(12.0), k, normal, BOLD, GOLD);
+            self.text.draw(&mut p.c, pad + kw.max(self.s(44.0)) + self.s(12.0), p.y + self.s(12.0), what, normal, NORMAL, WHITE);
+            p.y += self.s(31.0);
+        }
+        p.y += self.s(11.0);
+        let (mut x, h) = (pad, self.s(32.0));
+        for (i, (t, hit)) in [("How to use", Hit::HowTo), ("Settings", Hit::Settings), ("Exit", Hit::Exit)].into_iter().enumerate() {
+            let bw = self.text.width(t, normal, NORMAL) + self.s(32.0);
+            if hit == Hit::Exit {
+                x = w - pad - bw;
+            }
+            let on = focus == Some(i);
+            p.c.frame(x as f32, p.y as f32, bw as f32, h as f32, 6.0 * u, if on { 2.0 } else { 1.0 } * u, if on { BLUE } else { EDGE }, BUTTON, 1.0);
+            self.text.draw(&mut p.c, x + self.s(16.0), p.y + h / 2, t, normal, NORMAL, WHITE);
+            p.hits.push(([x, p.y, x + bw, p.y + h], hit));
+            x += bw + self.s(8.0);
+        }
+        p.y += h + self.s(22.0);
+        for (t, c) in [("You can minimize this window. Closing it ends the program.", GREY), ("This product isn't affiliated with or endorsed by Grinding Gear Games in any way.", DIM)] {
+            for l in self.text.wrap(t, small, NORMAL, w - 2 * pad) {
+                self.text.draw(&mut p.c, pad, p.y, &l, small, NORMAL, c);
+                p.y += self.s(18.0);
+            }
+            p.y += self.s(5.0);
+        }
+        let mut c = Canvas::new(w, p.y + self.s(6.0));
+        let n = c.px.len();
+        c.px.copy_from_slice(&p.c.px[..n]);
         Drawn { canvas: c, hits: p.hits }
     }
 

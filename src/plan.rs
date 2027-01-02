@@ -3,7 +3,7 @@ use crate::listread::ListRead;
 use crate::reader::Slot;
 use crate::recipes::Table;
 use crate::solver::{self, Choice};
-use crate::track::{Linked, Runes, Tracker, View};
+use crate::track::{Linked, Runes, Seen, Tracker, View};
 
 /// What the program knows about the player's recipes.
 #[derive(Clone, Debug)]
@@ -14,6 +14,24 @@ pub struct Book {
     pub missing: Vec<bool>,
     /// take this reward wherever it is offered
     pub always: Vec<bool>,
+}
+
+/// Recipes that match what is on a bar, long ones first. Not all of them are offered by the game.
+fn fitting(t: &Table, r: &Runes) -> Vec<usize> {
+    if r.lit() == 0 {
+        return Vec::new();
+    }
+    let fits = |x: &[u8]| {
+        x.len() <= r.slots.len()
+            && r.slots.iter().enumerate().all(|(i, s)| match s {
+                Slot::Rune(k) => x.get(i) == Some(k),
+                Slot::Unknown => i < x.len(),
+                Slot::Empty => true,
+            })
+    };
+    let mut l: Vec<usize> = (0..t.list.len()).filter(|&i| fits(&t.list[i].runes)).collect();
+    l.sort_by_key(|&i| std::cmp::Reverse(t.list[i].runes.len()));
+    l
 }
 
 impl Book {
@@ -28,20 +46,21 @@ impl Book {
     }
 
     fn all_offers(&self, t: &Table, r: &Runes) -> Vec<usize> {
-        if r.lit() == 0 {
-            return Vec::new();
+        let all = fitting(t, r);
+        if !r.open() {
+            return all;
         }
-        let fits = |x: &[u8]| {
-            x.len() <= r.slots.len()
-                && r.slots.iter().enumerate().all(|(i, s)| match s {
-                    Slot::Rune(k) => x.get(i) == Some(k),
-                    Slot::Unknown => i < x.len(),
-                    Slot::Empty => true,
-                })
+        // The game offers a recipe only if a bar of the recipe's own length could have come with this rune in this slot.
+        // Same recipes in the same order as in seven real lists.
+        let lit = || r.slots.iter().enumerate().filter(|(_, s)| **s != Slot::Empty);
+        let sure = lit().all(|(_, s)| *s != Slot::Unknown);
+        let offered = |&k: &usize| {
+            let x = &t.list[k].runes;
+            // full length always: also right for a kind of bar that the table does not know
+            sure && x.len() == r.slots.len() || lit().any(|(i, _)| t.starts.has(x.len(), i, x[i]))
         };
-        let mut l: Vec<usize> = (0..t.list.len()).filter(|&i| fits(&t.list[i].runes)).collect();
-        l.sort_by_key(|&i| std::cmp::Reverse(t.list[i].runes.len()));
-        l
+        let l: Vec<usize> = all.iter().copied().filter(offered).collect();
+        if l.is_empty() { all } else { l }
     }
 
     /// Learn from the open list which recipes the player has. Returns true if something new was learned.
@@ -56,7 +75,7 @@ impl Book {
             let all = self.all_offers(t, &bar);
             for w in l.rows.windows(2) {
                 // two lines for long recipes, one for short ones; a larger step means that a row in between was not read
-                let step = if t.list[w[0].recipe].runes.len() > 7 { 108.0 } else { 63.0 };
+                let step = if t.list[w[0].recipe].runes.len() > 5 { 108.0 } else { 63.0 };
                 let (a, b) = (all.iter().position(|&i| i == w[0].recipe), all.iter().position(|&i| i == w[1].recipe));
                 if let (Some(a), Some(b)) = (a, b) {
                     if a < b && w[1].y - w[0].y < step + 8.0 {
@@ -90,6 +109,8 @@ pub struct Dig {
     pub force_last: Option<usize>,
     /// the last one of the previous plan: stays if nothing else is better
     pub last: Option<usize>,
+    /// the recipes of the previous plan: they stay if others are only a little better
+    pub picks: Vec<Option<usize>>,
     /// corrections by the player: what the program reads, what it really is
     pub fixes: Vec<(Runes, Runes)>,
 }
@@ -120,10 +141,10 @@ impl Dig {
             self.wishes.clear();
             self.force_last = None;
             self.last = None;
+            self.picks.clear();
         }
         self.wishes.resize(self.tracker.places.len(), Wish::default());
-        for (i, o) in old.iter().enumerate() {
-            let p = &self.tracker.places[i];
+        for (i, (o, p)) in old.iter().zip(&self.tracker.places).enumerate() {
             if let (Some(o), Some(n)) = (o, &p.runes) {
                 if !crate::track::grows(o, n) {
                     // other runes now: the old choice means nothing any more
@@ -132,6 +153,31 @@ impl Dig {
             }
         }
         r
+    }
+
+    /// A bar that is only partly visible does not change the list, except for this: the Remnant is known and had empty
+    /// slots, and only one of its recipes fits the runes that can be seen now. Then this is the one that was picked.
+    pub fn complete(&mut self, t: &Table, book: &Book, bars: &[Seen], link: &[Option<usize>]) {
+        for (b, &k) in bars.iter().zip(link) {
+            let Some(k) = k.filter(|_| b.cut && !b.runes.open()) else { continue };
+            let Some(e) = self.tracker.places[k].runes.as_ref().filter(|e| e.open()) else { continue };
+            let (part, n) = (&b.runes.slots, b.runes.slots.len());
+            if part.iter().filter(|s| matches!(s, Slot::Rune(_))).count() < 2 {
+                continue;
+            }
+            // one end of the bar is hidden
+            let at = |x: &[Slot], i: usize| x[i..i + n].iter().zip(part).all(|(x, s)| x == s || *s == Slot::Unknown) && (e.crowns as u32 >> i) & ((1 << n) - 1) == b.runes.crowns as u32;
+            let fits = |k: &usize| {
+                let x = as_slots(&t.list[*k].runes);
+                x.len() >= n && (at(&x, 0) || at(&x, x.len() - n))
+            };
+            let l: Vec<usize> = book.all_offers(t, e).into_iter().filter(fits).collect();
+            if let [only] = l[..] {
+                let slots = as_slots(&t.list[only].runes);
+                let crowns = e.crowns & ((1u32 << slots.len()) as u16).wrapping_sub(1);
+                self.tracker.places[k].runes = Some(Runes { slots, crowns, rerolled: Some(false) });
+            }
+        }
     }
 }
 
@@ -155,9 +201,8 @@ pub struct Row {
     pub locked: bool,
     pub replaced: bool,
     pub pick: Option<usize>,
-    /// place of the recipe in the game's list, and whether the rows above it are known for sure
+    /// row of the recipe in the game's list (0 = not in a list)
     pub list_row: usize,
-    pub row_sure: bool,
     /// the bar: slots as read, and as planned
     pub slots: Vec<Slot>,
     pub planned: Vec<Slot>,
@@ -173,6 +218,8 @@ pub struct Plan {
     /// different runes on the last Remnant
     pub total: u32,
     pub runes: u64,
+    /// what these runes count together, with the player's priority
+    pub value: u32,
     /// in the order of the numbers
     pub rows: Vec<Row>,
     /// index in `rows`
@@ -227,7 +274,7 @@ pub fn make(t: &Table, book: &Book, d: &Dig) -> Plan {
             Item { place: i, state, opts: o.into_iter().map(|k| (Some(k), as_slots(&t.list[k].runes))).collect(), offers }
         } else {
             // filled: the runes are fixed. A covered rune is completed if only one recipe fits.
-            let fit: Vec<usize> = book.all_offers(t, r).into_iter().filter(|&k| t.list[k].runes.len() == r.slots.len()).collect();
+            let fit: Vec<usize> = fitting(t, r).into_iter().filter(|&k| t.list[k].runes.len() == r.slots.len()).collect();
             let (k, s) = if fit.len() == 1 { (Some(fit[0]), as_slots(&t.list[fit[0]].runes)) } else { (None, r.slots.clone()) };
             Item { place: i, state: State::Done, opts: vec![(k, s)], offers: Vec::new() }
         };
@@ -235,6 +282,15 @@ pub fn make(t: &Table, book: &Book, d: &Dig) -> Plan {
     }
     items.sort_by_key(|it| d.tracker.places[it.place].no);
     let crowns = |it: &Item| d.tracker.places[it.place].runes.as_ref().unwrap().crowns;
+    // only decides between plans that give equally good runes
+    let worth = |place: usize, k: usize| {
+        let price = t.list[k].price;
+        // this recipe is unlocked for sure
+        let known = if book.seen[k] { 0.5 } else { 0.0 };
+        // it would be confusing if the suggestions changed for a little
+        let before = if d.picks.get(place) == Some(&Some(k)) { 1.0 + price * 0.1 } else { 0.0 };
+        price + known + before
+    };
     let rem: Vec<Vec<Choice>> = items
         .iter()
         .map(|it| {
@@ -243,14 +299,14 @@ pub fn make(t: &Table, book: &Book, d: &Dig) -> Plan {
             }
             it.opts
                 .iter()
-                .map(|(k, s)| Choice { own: own(s), pass: passes(s, crowns(it)), worth: k.map_or(0.0, |k| t.list[k].price + if book.seen[k] { 0.5 } else { 0.0 }) })
+                .map(|(k, s)| Choice { own: own(s), pass: passes(s, crowns(it)), worth: k.map_or(0.0, |k| worth(it.place, k)) })
                 .collect()
         })
         .collect();
     let at = |place: Option<usize>| place.and_then(|p| items.iter().position(|it| it.place == p));
     let forced = at(d.force_last).filter(|&i| !rem[i].is_empty());
     let may: Vec<bool> = (0..items.len()).map(|i| forced.is_none_or(|f| f == i)).collect();
-    let best = solver::solve(&rem, &may, at(d.last));
+    let best = solver::solve(&rem, &may, at(d.last), &t.value);
     let mut have = best.as_ref().map_or(0, |b| rem[b.last][b.pick[b.last]].own);
     let mut rows = Vec::new();
     for (i, it) in items.iter().enumerate() {
@@ -277,8 +333,7 @@ pub fn make(t: &Table, book: &Book, d: &Dig) -> Plan {
             locked: it.state == State::Open && w.lock.is_some_and(|l| pick == Some(l)),
             replaced: p.replaced,
             pick,
-            list_row: at.map_or(0, |a| a + 1),
-            row_sure: at.is_some_and(|a| it.offers[..a].iter().all(|&o| book.seen[o])),
+            list_row: at.map_or(0, |a| 1 + it.offers[..a].iter().map(|&o| t.rows(o)).sum::<usize>()),
             slots: r.slots.clone(),
             planned,
             crowns: r.crowns,
@@ -287,21 +342,23 @@ pub fn make(t: &Table, book: &Book, d: &Dig) -> Plan {
         });
     }
     let last = rows.iter().position(|r| r.last);
-    Plan { total: have.count_ones(), runes: have, rows, last }
+    Plan { total: have.count_ones(), runes: have, value: best.map_or(0, |b| b.total), rows, last }
 }
 
 /// Which Remnants can the open recipe list belong to?
 pub fn owners(t: &Table, book: &Book, d: &Dig, l: &ListRead) -> Vec<usize> {
     let most = l.rows.iter().map(|r| t.list[r.recipe].runes.len()).max().unwrap_or(0);
-    (0..d.tracker.places.len())
-        .filter(|&i| {
-            let Some(r) = d.tracker.places[i].runes.as_ref().filter(|r| r.open()) else { return false };
-            let all = book.all_offers(t, r);
-            let fits = l.rows.iter().filter(|x| all.contains(&x.recipe)).count();
-            let keep = (1u32 << most) as u16 - 1;
-            fits == l.rows.len() && (l.crowns == 0 || l.crowns == r.crowns & keep)
-        })
-        .collect()
+    let keep = (1u32 << most) as u16 - 1;
+    let search = |offers: &dyn Fn(&Runes) -> Vec<usize>| -> Vec<usize> {
+        let belongs = |r: &Runes| {
+            let all = offers(r);
+            l.rows.iter().all(|x| all.contains(&x.recipe)) && (l.crowns == 0 || l.crowns == r.crowns & keep)
+        };
+        (0..d.tracker.places.len()).filter(|&i| d.tracker.places[i].runes.as_ref().is_some_and(|r| r.open() && belongs(r))).collect()
+    };
+    let own = search(&|r| book.all_offers(t, r));
+    // a new version of the game may offer more than the table of bars knows
+    if own.is_empty() { search(&|r| fitting(t, r)) } else { own }
 }
 
 /// What the last Remnant would get from this row if recipe `k` were taken.
@@ -313,4 +370,44 @@ pub fn gain(t: &Table, p: &Plan, r: &Row, k: usize) -> u64 {
         rest |= if o.last { own(&o.planned) } else { passes(&o.planned, o.crowns) };
     }
     (if r.last { own(&slots) } else { passes(&slots, r.crowns) }) & !rest
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::track::Place;
+
+    /// A bar written as text: "-" = empty, "?" = covered.
+    fn bar(t: &Table, text: &str, crowns: u16) -> Runes {
+        let slot = |s: &str| match s {
+            "-" => Slot::Empty,
+            "?" => Slot::Unknown,
+            s => Slot::Rune(t.rune.iter().position(|r| *r == s).unwrap() as u8),
+        };
+        Runes { slots: text.split('/').map(slot).collect(), crowns, rerolled: Some(false) }
+    }
+
+    #[test]
+    fn half_a_bar_tells_which_recipe_was_picked() {
+        let t = Table::new();
+        let book = Book::new(&t);
+        let open = bar(&t, "-/-/-/-/-/Time", 0b10000);
+        let after = |part: &str, crowns: u16| {
+            let mut d = Dig::default();
+            d.tracker.places.push(Place { x: 0.0, y: 0.0, part: 0, icon: true, best: 1.0, times: 1, runes: Some(open.clone()), read: 1, no: 1, replaced: false });
+            let seen = Seen { x: 0.0, y: 1300.0, runes: bar(&t, part, crowns), cut: true };
+            d.complete(&t, &book, &[seen], &[Some(0)]);
+            d.tracker.places[0].runes.clone().unwrap()
+        };
+        // from a real game: the left half is behind the flasks
+        let picked = after("Volcanic/Opulent/Time", 0b010);
+        assert_eq!((picked.slots, picked.crowns), (bar(&t, "Oath/Ward/Rage/Volcanic/Opulent/Time", 0).slots, 0b10000));
+        // a covered rune does not matter as long as one recipe is left
+        assert_eq!(after("?/Opulent/Time", 0b010).slots.len(), 6);
+        assert!(!after("?/Opulent/Time", 0b010).open());
+        // another crown, runes of no recipe, still empty, or hardly anything to see: nothing changes
+        for (part, crowns) in [("Volcanic/Opulent/Time", 0b100), ("Bond/Opulent/Time", 0b010), ("-/-/Time", 0b010), ("Opulent", 0b1)] {
+            assert_eq!(after(part, crowns), open, "{part}");
+        }
+    }
 }

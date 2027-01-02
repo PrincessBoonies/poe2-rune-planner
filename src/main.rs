@@ -14,13 +14,15 @@ use planner::img::{write_png, Img};
 use planner::reader::Slot;
 use planner::recipes::Table;
 use planner::scan::{Eyes, Scan};
-use planner::strip::{Detail, Hit, Look, Painter};
+use planner::strip::{Detail, Drawn, Hit, Look, Painter};
 use std::path::{Path, PathBuf};
 use std::ptr::{null, null_mut};
 use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicU32, Ordering::Relaxed};
 use std::sync::mpsc::{sync_channel, SyncSender};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::*;
+use windows_sys::Win32::Graphics::Dwm::{DwmFlush, DwmSetWindowAttribute};
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::Threading::*;
@@ -31,10 +33,13 @@ use windows_sys::Win32::UI::Shell::*;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 const CLASS: &str = "RunePlannerWindow";
+/// the window with a title bar
+const PANEL: &str = "RunePlannerPanel";
 const M_FRONT: u32 = WM_APP + 1;
 const M_TRAY: u32 = WM_APP + 2;
 const M_SHOW: u32 = WM_APP + 3;
 const M_TASKBAR: u32 = WM_APP + 4;
+const M_PANEL: u32 = WM_APP + 5;
 const T_LABELS: usize = 1;
 const T_CLICK: usize = 2;
 const T_LOG: usize = 3;
@@ -46,6 +51,8 @@ static TASKBAR: AtomicU32 = AtomicU32::new(0);
 static REPORTED: AtomicIsize = AtomicIsize::new(0);
 /// a change of the front window arrived while a menu was open
 static MISSED: AtomicBool = AtomicBool::new(false);
+/// what the program's own window shows
+static PANEL_PICTURE: Mutex<Option<Drawn>> = Mutex::new(None);
 
 /// left, top, right, bottom on the desktop
 type Area = [i32; 4];
@@ -66,6 +73,58 @@ unsafe extern "system" fn window_proc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> 
         _ => {}
     }
     DefWindowProcW(h, m, w, l)
+}
+
+/// The program's own window. Everything that needs the rest of the program is sent on to the main loop.
+unsafe extern "system" fn panel_proc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT {
+    let main = MAIN.load(Relaxed) as HWND;
+    match m {
+        WM_PAINT => {
+            let mut p: PAINTSTRUCT = std::mem::zeroed();
+            let dc = BeginPaint(h, &mut p);
+            if let Some(d) = PANEL_PICTURE.lock().unwrap().as_ref() {
+                let c = &d.canvas;
+                let mut i: BITMAPINFO = std::mem::zeroed();
+                i.bmiHeader = BITMAPINFOHEADER { biSize: 40, biWidth: c.w, biHeight: -c.h, biPlanes: 1, biBitCount: 32, biCompression: BI_RGB, ..std::mem::zeroed() };
+                SetDIBitsToDevice(dc, 0, 0, c.w as u32, c.h as u32, 0, 0, 0, c.h as u32, c.px.as_ptr() as *const _, &i, DIB_RGB_COLORS);
+            }
+            EndPaint(h, &p);
+            return 0;
+        }
+        WM_ERASEBKGND => return 1,
+        // closing the window ends the program
+        WM_CLOSE => {
+            PostQuitMessage(0);
+            return 0;
+        }
+        // the keys belong to this program only while the game is in front
+        WM_ACTIVATE => {
+            if w & 0xFFFF != 0 {
+                REPORTED.store(h as isize, Relaxed);
+            }
+            PostMessageW(main, M_FRONT, 0, 0);
+        }
+        WM_DPICHANGED => {
+            let r = &*(l as *const RECT);
+            SetWindowPos(h, null_mut(), r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOACTIVATE);
+            PostMessageW(main, M_PANEL, 0, 0);
+            return 0;
+        }
+        WM_SETCURSOR if l as u32 & 0xFFFF == HTCLIENT => {
+            let mut p = POINT { x: 0, y: 0 };
+            GetCursorPos(&mut p);
+            ScreenToClient(h, &mut p);
+            SetCursor(LoadCursorW(null_mut(), if panel_hit(p.x, p.y).is_some() { IDC_HAND } else { IDC_ARROW }));
+            return 1;
+        }
+        _ => {}
+    }
+    DefWindowProcW(h, m, w, l)
+}
+
+fn panel_hit(x: i32, y: i32) -> Option<Hit> {
+    let d = PANEL_PICTURE.lock().unwrap();
+    d.as_ref()?.hits.iter().find(|(a, _)| x >= a[0] && y >= a[1] && x < a[2] && y < a[3]).map(|h| h.1)
 }
 
 unsafe extern "system" fn front_changed(_: HWINEVENTHOOK, _: u32, h: HWND, _: i32, _: i32, _: u32, _: u32) {
@@ -111,6 +170,26 @@ fn put(h: HWND, c: &Canvas, x: i32, y: i32) {
         }
         DeleteDC(dc);
         ReleaseDC(null_mut(), screen);
+    }
+}
+
+/// The program's own window, in the middle of the screen that the player is using. Not shown yet.
+fn new_panel() -> HWND {
+    unsafe {
+        let mut p = POINT { x: 0, y: 0 };
+        GetCursorPos(&mut p);
+        let s = screen_at(p.x, p.y);
+        let (x, y) = ((s[0] + s[2]) / 2, (s[1] + s[3]) / 2);
+        let style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+        let h = CreateWindowExW(WS_EX_APPWINDOW, wide(PANEL).as_ptr(), wide("Rune Planner").as_ptr(), style, x, y, 100, 100, null_mut(), null_mut(), GetModuleHandleW(null()), null());
+        for (which, size) in [(ICON_SMALL, SM_CXSMICON), (ICON_BIG, SM_CXICON)] {
+            SendMessageW(h, WM_SETICON, which as usize, icon(GetSystemMetricsForDpi(size, GetDpiForWindow(h))) as isize);
+        }
+        // a dark title bar, in the colour of the window where Windows can do it
+        for (what, v) in [(20, 1u32), (35, 0x001C1817)] {
+            DwmSetWindowAttribute(h, what, &v as *const u32 as *const _, 4);
+        }
+        h
     }
 }
 
@@ -258,6 +337,14 @@ struct Ui {
     save: Option<SyncSender<Saved>>,
     /// age of the settings file that is in use
     cfg_time: Option<std::time::SystemTime>,
+    /// the program's own window, what it shows, and the button that Tab has reached
+    panel: HWND,
+    panel_shows: Option<(u32, bool, Option<usize>, [String; 3])>,
+    panel_focus: Option<usize>,
+    /// the button that the mouse went down on
+    panel_down: Option<Hit>,
+    /// the window that the player used last, apart from the taskbar
+    used: HWND,
 }
 
 impl Ui {
@@ -277,9 +364,11 @@ impl Ui {
             if c.keep != self.cfg.keep {
                 self.save = saver(self.dir.join("reads"), c.keep);
             }
+            self.app.table.set_priority(&c.priority);
+            self.app.replan();
             self.cfg = c;
             self.look.keys = std::array::from_fn(|i| self.cfg.keys[i].name.clone());
-            self.app.read_key = self.cfg.keys[0].name.clone();
+            (self.app.read_key, self.app.click_key) = (self.cfg.keys[0].name.clone(), self.cfg.keys[2].name.clone());
         }
         if let Some(b) = bad.first() {
             self.say(Tone::Problem, b, 20.0);
@@ -415,7 +504,7 @@ impl Ui {
         // Windows puts our own windows into the picture too. The labels lie beside the bars and icons: they have to go first.
         if self.labels.iter().any(|&h| unsafe { IsWindowVisible(h) } != 0) {
             self.hide_labels();
-            unsafe { windows_sys::Win32::Graphics::Dwm::DwmFlush() };
+            unsafe { DwmFlush() };
         }
         let start = Instant::now();
         let picture = if test_title().is_some() { capture::test_picture() } else { capture::grab(g[0], g[1], g[2] - g[0], g[3] - g[1]) };
@@ -537,6 +626,9 @@ impl Ui {
 
     fn front(&mut self) {
         let f = front_window();
+        if !f.is_null() && !is_taskbar(f) {
+            self.used = f;
+        }
         let was = std::mem::replace(&mut self.front, is_game(f));
         if was && !self.front {
             // messages belong to the game, not to the next program
@@ -561,9 +653,82 @@ impl Ui {
             self.check_map();
         }
         self.redraw();
+        self.draw_panel();
+    }
+
+    /// Draw the program's own window again if something in it has changed.
+    fn draw_panel(&mut self) {
+        let dpi = unsafe { GetDpiForWindow(self.panel) }.max(48);
+        let now = (dpi, self.game.is_some(), self.panel_focus, self.look.keys.clone());
+        if self.panel_shows.as_ref() == Some(&now) {
+            return;
+        }
+        let d = Painter::plain(dpi as f32 / 96.0).window(&self.look, now.1, now.2);
+        let (w, h) = (d.canvas.w, d.canvas.h);
+        *PANEL_PICTURE.lock().unwrap() = Some(d);
+        unsafe {
+            let (mut r, mut old) = (RECT { left: 0, top: 0, right: w, bottom: h }, std::mem::zeroed::<RECT>());
+            AdjustWindowRectExForDpi(&mut r, GetWindowLongPtrW(self.panel, GWL_STYLE) as u32, 0, WS_EX_APPWINDOW, dpi);
+            let (w, h) = (r.right - r.left, r.bottom - r.top);
+            GetWindowRect(self.panel, &mut old);
+            // the first time around the middle that it was made at
+            let (x, y) = if self.panel_shows.is_none() { (old.left - w / 2, old.top - h / 2) } else { (old.left, old.top) };
+            if IsIconic(self.panel) == 0 {
+                SetWindowPos(self.panel, null_mut(), x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
+            }
+            InvalidateRect(self.panel, null(), 0);
+        }
+        self.panel_shows = Some(now);
+    }
+
+    fn show_panel(&mut self) {
+        self.draw_panel();
+        unsafe {
+            ShowWindow(self.panel, if IsIconic(self.panel) != 0 { SW_RESTORE } else { SW_SHOW });
+            SetForegroundWindow(self.panel);
+        }
+    }
+
+    fn panel_do(&self, hit: Hit) {
+        match hit {
+            Hit::Settings => self.open(&self.dir.join("settings.txt")),
+            Hit::HowTo => {
+                let t = self.dir.join("How to use.txt");
+                self.open(if t.exists() { &t } else { &self.dir });
+            }
+            Hit::Exit => unsafe { PostQuitMessage(0) },
+            _ => {}
+        }
+    }
+
+    /// Tab goes from button to button, Enter and Space press one.
+    fn panel_key(&mut self, key: u16) {
+        let hits: Vec<Hit> = PANEL_PICTURE.lock().unwrap().iter().flat_map(|d| d.hits.iter().map(|h| h.1)).collect();
+        match key {
+            VK_TAB if !hits.is_empty() => {
+                let back = unsafe { GetKeyState(VK_SHIFT as i32) } < 0;
+                self.panel_focus = Some(match self.panel_focus {
+                    None if !back => 0,
+                    None => hits.len() - 1,
+                    Some(i) => (i + if back { hits.len() - 1 } else { 1 }) % hits.len(),
+                });
+                self.draw_panel();
+            }
+            VK_RETURN | VK_SPACE => {
+                if let Some(&h) = self.panel_focus.and_then(|i| hits.get(i)) {
+                    self.panel_do(h);
+                }
+            }
+            _ => {}
+        }
     }
 
     fn open(&self, what: &Path) {
+        if test_title().is_some() {
+            // nothing may appear on the screen while tests run
+            let _ = std::fs::write(self.dir.join("opened.txt"), what.to_string_lossy().as_bytes());
+            return;
+        }
         unsafe { ShellExecuteW(null_mut(), wide("open").as_ptr(), wide(&what.to_string_lossy()).as_ptr(), null(), null(), SW_SHOWNORMAL) };
     }
 
@@ -579,8 +744,7 @@ impl Ui {
             }
             Hit::Undo => self.app.undo(),
             Hit::New => self.app.clear(),
-            Hit::Settings => self.open(&self.dir.join("settings.txt")),
-            Hit::Exit => unsafe { PostQuitMessage(0) },
+            Hit::Settings | Hit::HowTo | Hit::Exit => self.panel_do(hit),
             Hit::Open(p) => self.look.detail = Some(Detail { place: p, page: 0, slot: None }),
             Hit::Skip(p) => self.app.wish(p, |w| w.skip = !w.skip),
             Hit::Last(p) => {
@@ -647,7 +811,7 @@ impl Ui {
             let tip = wide("Rune Planner for Path of Exile 2");
             n.szTip[..tip.len()].copy_from_slice(&tip);
             if what == NIM_ADD {
-                n.hIcon = tray_picture();
+                n.hIcon = icon(GetSystemMetrics(SM_CXSMICON));
             }
             Shell_NotifyIconW(what, &n);
         }
@@ -656,9 +820,10 @@ impl Ui {
     fn tray_menu(&mut self) {
         unsafe {
             let m = CreatePopupMenu();
-            for (id, t) in [(1, "Show the strip"), (2, "Open the folder"), (3, "Strip back to its normal place"), (4, "Exit")] {
+            for (id, t) in [(1, "Open Rune Planner"), (2, "Open the folder"), (3, "Strip back to its normal place"), (4, "Exit")] {
                 AppendMenuW(m, MF_STRING, id, wide(t).as_ptr());
             }
+            SetMenuDefaultItem(m, 1, 0);
             AppendMenuW(m, MF_SEPARATOR, 0, null());
             // GGG wants the second line to be visible in every public tool
             for t in [concat!("Rune Planner ", env!("CARGO_PKG_VERSION")), "This product isn't affiliated with or endorsed by Grinding Gear Games in any way."] {
@@ -670,7 +835,7 @@ impl Ui {
             let id = TrackPopupMenu(m, TPM_RETURNCMD | TPM_RIGHTBUTTON, p.x, p.y, 0, self.main, null());
             DestroyMenu(m);
             match id {
-                1 => self.welcome(),
+                1 => self.show_panel(),
                 2 => self.open(&self.dir),
                 3 => {
                     self.cfg.save_place(&self.dir, None);
@@ -678,6 +843,10 @@ impl Ui {
                 }
                 4 => PostQuitMessage(0),
                 _ => {}
+            }
+            // the menu needed the keyboard: give it back to the window that had it, or the next keys would go nowhere
+            if id != 2 && GetActiveWindow() == self.main && IsWindow(self.used) != 0 {
+                SetForegroundWindow(self.used);
             }
         }
     }
@@ -692,8 +861,16 @@ impl Ui {
     }
 }
 
-fn tray_picture() -> HICON {
-    let n = unsafe { GetSystemMetrics(SM_CXSMICON) }.max(16);
+/// Does this window belong to the taskbar, the field with the hidden icons or the start menu?
+fn is_taskbar(h: HWND) -> bool {
+    let mut c = [0u16; 64];
+    let n = unsafe { GetClassNameW(h, c.as_mut_ptr(), 64) };
+    matches!(String::from_utf16_lossy(&c[..n as usize]).as_str(), "Shell_TrayWnd" | "Shell_SecondaryTrayWnd" | "NotifyIconOverflowWindow" | "TopLevelWindowForOverflowXamlIsland" | "XamlExplorerHostIslandWindow" | "Windows.UI.Core.CoreWindow")
+}
+
+/// The program's icon in the wanted size.
+fn icon(n: i32) -> HICON {
+    let n = n.max(16);
     let c = app_icon(n);
     unsafe {
         let color = CreateBitmap(n, n, 1, 32, c.px.as_ptr() as *const _);
@@ -712,11 +889,18 @@ fn main() {
         SetPriorityClass(GetCurrentProcess(), BELOW_NORMAL_PRIORITY_CLASS);
         CreateMutexW(null(), 1, wide(&format!("RunePlannerForPoe2{}", test_title().unwrap_or_default())).as_ptr());
         if GetLastError() == ERROR_ALREADY_EXISTS {
-            PostMessageW(FindWindowW(wide(CLASS).as_ptr(), wide("Rune Planner main").as_ptr()), M_SHOW, 0, 0);
+            // it runs already: let that one show its window
+            let h = FindWindowW(wide(CLASS).as_ptr(), wide("Rune Planner main").as_ptr());
+            let mut id = 0;
+            GetWindowThreadProcessId(h, &mut id);
+            AllowSetForegroundWindow(id);
+            PostMessageW(h, M_SHOW, 0, 0);
             return;
         }
         let name = wide(CLASS);
         RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(window_proc), hInstance: GetModuleHandleW(null()), hCursor: LoadCursorW(null_mut(), IDC_ARROW), lpszClassName: name.as_ptr(), ..std::mem::zeroed() });
+        let name = wide(PANEL);
+        RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(panel_proc), hInstance: GetModuleHandleW(null()), lpszClassName: name.as_ptr(), ..std::mem::zeroed() });
         TASKBAR.store(RegisterWindowMessageW(wide("TaskbarCreated").as_ptr()), Relaxed);
     }
     let dir = std::env::current_exe().ok().and_then(|p| p.parent().map(|p| p.to_path_buf())).unwrap_or_default();
@@ -726,7 +910,8 @@ fn main() {
         let _ = std::fs::write(&at, format!("Rune Planner {} stopped: {p}\r\n", env!("CARGO_PKG_VERSION")));
     }));
     let (cfg, bad) = Config::load(&dir);
-    let table = Table::new();
+    let mut table = Table::new();
+    table.set_priority(&cfg.priority);
     let book = load_book(&dir, &table);
     let main = new_window();
     unsafe { SetWindowTextW(main, wide("Rune Planner main").as_ptr()) };
@@ -756,13 +941,18 @@ fn main() {
         click_since: None,
         drag: None,
         cfg_time: config::changed(&dir),
+        panel: new_panel(),
+        panel_shows: None,
+        panel_focus: None,
+        panel_down: None,
+        used: null_mut(),
         dir,
         cfg,
     };
-    ui.app.read_key = ui.cfg.keys[0].name.clone();
+    (ui.app.read_key, ui.app.click_key) = (ui.cfg.keys[0].name.clone(), ui.cfg.keys[2].name.clone());
     ui.tray(NIM_ADD);
     ui.front();
-    ui.welcome();
+    unsafe { ShowWindow(ui.panel, SW_SHOWDEFAULT) };
     if let Some(b) = bad.first() {
         ui.say(Tone::Problem, b, 20.0);
         ui.redraw();
@@ -771,14 +961,16 @@ fn main() {
         SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, null_mut(), Some(front_changed), 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
         let mut m: MSG = std::mem::zeroed();
         while GetMessageW(&mut m, null_mut(), 0, 0) > 0 {
-            let on_strip = m.hwnd == ui.strip;
+            let (on_strip, on_panel) = (m.hwnd == ui.strip, m.hwnd == ui.panel);
             let (x, y) = ((m.lParam & 0xFFFF) as i16 as i32, (m.lParam >> 16 & 0xFFFF) as i16 as i32);
             match m.message {
                 WM_HOTKEY => ui.key(m.wParam),
                 M_FRONT => ui.front(),
-                M_SHOW => ui.welcome(),
+                M_SHOW => ui.show_panel(),
+                M_PANEL => ui.draw_panel(),
                 M_TASKBAR => ui.tray(NIM_ADD),
-                M_TRAY if matches!(m.lParam as u32, WM_RBUTTONUP | WM_LBUTTONUP) => ui.tray_menu(),
+                M_TRAY if m.lParam as u32 == WM_LBUTTONUP => ui.show_panel(),
+                M_TRAY if m.lParam as u32 == WM_RBUTTONUP => ui.tray_menu(),
                 WM_TIMER if m.hwnd == main => match m.wParam {
                     T_LABELS => ui.hide_labels(),
                     T_CLICK => ui.click_key_timer(),
@@ -790,6 +982,13 @@ fn main() {
                     }
                     _ => {}
                 },
+                WM_LBUTTONDOWN if on_panel => ui.panel_down = panel_hit(x, y),
+                WM_LBUTTONUP if on_panel => {
+                    if let Some(h) = ui.panel_down.take().filter(|h| panel_hit(x, y) == Some(*h)) {
+                        ui.panel_do(h);
+                    }
+                }
+                WM_KEYDOWN if on_panel => ui.panel_key(m.wParam as u16),
                 WM_LBUTTONDOWN | WM_LBUTTONDBLCLK if on_strip => ui.click(x, y),
                 WM_MOUSEMOVE if on_strip => ui.mouse_move(x, y),
                 WM_LBUTTONUP if on_strip => ui.mouse_up(),

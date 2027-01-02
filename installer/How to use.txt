@@ -2,25 +2,36 @@ RUNE PLANNER - HOW TO USE
 
 START
   Start "Rune Planner" from the Windows start menu (or double-click RunePlanner.exe).
-  A small box says "Ready" for a few seconds.
-  To stop it: gold rune icon beside the Windows clock (maybe behind the ^ arrow) > Exit.
+  Its window opens. Minimize it while you play.
   The game must run in "Windowed Fullscreen".
 
+STOP
+  Close the window with X or Exit. This ends the program completely.
+  Or: right-click the gold rune icon beside the Windows clock (maybe behind the ^ arrow) > Exit.
+
 IN A MAP WITH AN EXPEDITION
-  1. Keep the map overlay open (Tab). Its small icons tell the program which Remnant is which.
-  2. Walk along the Remnants. When you see one or more complete bars, press F6.
+  1. Keep the map overlay open (Tab). Its icons and its outline tell the program which Remnant is which.
+  2. Walk along the Remnants. When you see one or more complete bars, press F6. One is enough.
      Bars that are cut off at the screen edge are left out until you see them completely.
   3. After a reroll, or after you picked a recipe, press F6 again. You can stand anywhere.
   4. Blow up the gold one LAST. All others go before it, their order does not matter.
 
 READ THE STRIP
   Big number          different runes that the last Remnant will have
+  Line below it       the best of these runes
   "row 2"             pick the 2nd line in the game's recipe list
-  "row ~2"            about there: you may not have every recipe above it yet
   "adds Tidal"        the rune that this Remnant gives to the last one
   "adds nothing"      reroll it with Liquid Verisium, or skip it
   Gold marks          crowned slots
   Gold row, star      goes last
+  Rune names          gold = very good, purple = good, blue = normal
+
+WHICH RUNES COME FIRST
+  1. Opulent   2. Power, Death, Bond   3. Time, Oath, Rebirth   4. Earth, Life, Sky, Soul, Ward
+  5. all others. This is the tier list of poe2mt.com.
+  One rune of a group counts as much as five runes of the next group. So the plan sometimes has
+  a rune less, but better ones. To change the order: Settings > rune_priority.
+  With rune_priority = none only the number of runes counts.
 
 KEYS
   F6   read the screen
@@ -30,7 +41,8 @@ KEYS
 WITH F9 HELD
   Skip          you cannot reach this Remnant: the plan is made again without it
   Last          make this one the last
-  Click a row   choose another reward; star = always take this reward; correct a misread rune
+  Click a row   choose another reward; star = always take this reward; correct a misread rune;
+                Remove = take this Remnant out of the list
   Undo          take back the last step
   New list      start again
   Drag the top  move the strip, also to your second screen
@@ -38,19 +50,22 @@ WITH F9 HELD
 GOOD TO KNOW
   - Press F6 once while a recipe list is open: the program marks the line to click and
     remembers which recipes you have and which ones you do not have yet.
+  - With the map closed the program works too: it knows a Remnant again by its runes. Only after a
+    reroll it may ask which Remnant it is. Press F6 again to add it as a new one. If it had another
+    number before: hold F9, click that number, then Remove.
   - A new map starts a new list. If you go back to the old map, its list comes back.
   - One F6 press = one picture of the game. It stays in memory and is thrown away after the
     reading. No picture is saved, nothing is sent, and nothing runs in between.
   - The program never presses keys, never moves the mouse and never touches the game's memory.
     It looks into the game's log file only for the line that names the map you enter.
-  - Keys, size and more: settings.txt (right-click the gold icon > Open the folder).
+  - Keys, size, rune order and more: the button "Settings" in the window.
   - This product isn't affiliated with or endorsed by Grinding Gear Games in any way. They do not
     approve outside tools. This one keeps to their published rule of one screen reading per key
     press, but using it is your own decision.
 
 IF SOMETHING IS MISREAD
   Hold F9, click the row, then click the wrong rune and choose the right one.
-  To find out why it happened: write keep_readings = 10 in settings.txt and press F6 again at the
+  To find out why it happened: write keep_readings = 10 in the settings and press F6 again at the
   same place. Your last 10 readings are then kept in the folder "reads" (about 6 MB each). Chat
   and names can be visible in these pictures: look at them before you give them to anybody.
   Write keep_readings = 0 when you are done.

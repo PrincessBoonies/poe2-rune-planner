@@ -48,18 +48,30 @@ pub struct App {
     pub learned: bool,
     /// Remnants that were on the screen at the last reading
     pub in_view: Vec<usize>,
-    /// name of the read key, for messages
+    /// names of the keys, for messages
     pub read_key: String,
+    pub click_key: String,
 }
 
 impl App {
     pub fn new(table: Table, book: Book) -> App {
-        App { book, table, dig: Dig::default(), plan: Plan::default(), message: (Tone::Info, String::new()), key: None, left: HashMap::new(), undo: Vec::new(), refused: 0, learned: false, in_view: Vec::new(), read_key: "F6".into() }
+        App { book, table, dig: Dig::default(), plan: Plan::default(), message: (Tone::Info, String::new()), key: None, left: HashMap::new(), undo: Vec::new(), refused: 0, learned: false, in_view: Vec::new(), read_key: "F6".into(), click_key: "F9".into() }
     }
 
+    /// A fresh plan, after the player changed something.
     pub fn replan(&mut self) {
+        self.dig.picks.clear();
+        self.make_plan();
+    }
+
+    /// A plan that stays close to the one before.
+    fn make_plan(&mut self) {
         self.plan = plan::make(&self.table, &self.book, &self.dig);
         self.dig.last = self.plan.last.map(|i| self.plan.rows[i].place);
+        self.dig.picks = vec![None; self.dig.tracker.places.len()];
+        for r in &self.plan.rows {
+            self.dig.picks[r.place] = r.pick;
+        }
     }
 
     fn remember(&mut self) {
@@ -190,8 +202,8 @@ impl App {
             return tags;
         }
         self.remember();
-        let before = self.dig.tracker.read_count();
-        let mut linked = Linked::Yes { bars: vec![], shift: (0.0, 0.0) };
+        let before = (self.dig.tracker.read_count(), self.dig.tracker.parts());
+        let mut linked = Linked::Yes { bars: vec![], shift: None };
         if !s.view.bars.is_empty() {
             let mut v = s.view.clone();
             for b in &mut v.bars {
@@ -200,21 +212,24 @@ impl App {
                 }
             }
             linked = self.dig.press(&v);
+            if let Linked::Yes { bars, .. } = &linked {
+                self.dig.complete(&self.table, &self.book, &v.bars, bars);
+            }
         }
+        // the player was asked about a rerolled Remnant and pressed the key again
+        let answer = self.refused > 0 && s.view.bars.iter().any(|b| !b.cut && !b.runes.first());
         let (bars, shift) = match linked {
             Linked::Yes { bars, shift } => {
                 self.refused = 0;
                 (bars, shift)
             }
-            Linked::Unsure => {
+            Linked::Which => {
                 self.undo.pop();
                 self.refused += 1;
-                let no_map = s.view.icons.iter().filter(|i| i.2 >= 0.8).count() < 2;
-                self.message = (
-                    Tone::Problem,
-                    format!("Not sure which Remnants these are. {} and press {} again.", if no_map { "Open the map (Tab)" } else { "Move a little" }, self.read_key),
-                );
-                (vec![], (0.0, 0.0))
+                let key = &self.read_key;
+                let how = if s.view.map() || !self.dig.tracker.mapped() { format!("Press {key} again to add it as a new one.") } else { format!("Open the map (Tab) and press {key} again.") };
+                self.message = (Tone::Problem, format!("Rerolled, but which Remnant is it? I cannot tell. {how}"));
+                (vec![], None)
             }
         };
         let sure = self.refused == 0;
@@ -227,10 +242,10 @@ impl App {
             let longest = l.rows.iter().map(|r| self.table.list[r.recipe].runes.len()).max().unwrap_or(0);
             self.learned |= self.book.learn(&self.table, l, slots.unwrap_or(longest));
         }
-        self.replan();
+        self.make_plan();
         if sure {
             let (read, known) = (self.dig.tracker.read_count(), self.dig.tracker.known_count());
-            let new = read - before.min(read);
+            let new = read - before.0.min(read);
             self.message = if s.view.bars.is_empty() {
                 (Tone::Info, "Recipe list read".into())
             } else if s.unclear > 0 && new == 0 && bars.iter().all(|b| b.is_none()) {
@@ -240,8 +255,13 @@ impl App {
             } else {
                 (Tone::Good, format!("All {read} Remnants read"))
             };
-            if s.view.icons.iter().all(|i| i.2 < 0.8) && !s.view.bars.is_empty() {
-                self.message = (Tone::Problem, "Keep the map open (Tab): its icons tell me which Remnant is which.".into());
+            if answer && new > 0 {
+                let no = self.dig.tracker.places.iter().map(|p| p.no).max().unwrap_or(0);
+                self.message = (Tone::Info, format!("Added as {no}. Did it have another number before? Hold {}, click that number, then Remove.", self.click_key));
+            } else if !s.view.map() && new > 0 {
+                self.message = (Tone::Info, "Read. With the map open (Tab) I also know which Remnant was rerolled.".into());
+            } else if self.key.is_none() && self.dig.tracker.parts() > before.1.max(1) {
+                self.message = (Tone::Info, format!("Added. Is this another map? Then hold {} and click New list.", self.click_key));
             }
         }
         if self.undo.last().is_some_and(|u| sure && u.dig.same(&self.dig)) {
@@ -262,8 +282,8 @@ impl App {
             };
             tags.push(Tag::Bar { x: (b.x + half) * scale, y: b.y * scale, text, last: r.last, todo: r.state == State::Open && !r.skip });
         }
-        if sure && !s.view.bars.is_empty() {
-            for (i, p) in self.dig.tracker.places.iter().enumerate() {
+        if let Some(shift) = shift {
+            for (i, p) in self.dig.tracker.places.iter().enumerate().filter(|(_, p)| self.dig.tracker.near(p)) {
                 let (x, y) = (p.x + shift.0, p.y + shift.1);
                 let row = self.plan.rows.iter().find(|r| r.place == i);
                 let Some(r) = row.filter(|_| p.icon) else { continue };

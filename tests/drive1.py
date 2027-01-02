@@ -3,9 +3,7 @@ from drive import *
 import drive
 p=Planner([shot(n) for n in range(84,94)],log=line('HideoutA',1)+line('MapA',11))
 print(f'start {p.start*1000:.0f} ms, memory {p.mem()[0]:.0f} MB in use, {p.mem()[1]:.0f} MB own, handles {p.handles()}')
-s=p.strip(); check('a short welcome is shown after the start',bool(s),s and s[1])
-try: p.picture(SP+'/w0.png')
-except Exception as e: print('picture failed',e)
+check('after the start only its own window is there',p.panel and u.IsWindowVisible(p.panel) and not p.strip())
 for n in range(84,94):
     p.key(1,.3); s=p.strip(); t=p.notes().split('\n')
     print(n,s and s[1],len(p.labels()),'labels |',t[0],'|',t[1])

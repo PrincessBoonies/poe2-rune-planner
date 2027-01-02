@@ -57,6 +57,9 @@ jobs:
       - name: Install, read a picture, update, uninstall
         run: python -X utf8 tests/installed.py dist/RunePlanner-Setup-${{ steps.version.outputs.version }}.exe
 
+      - name: The keyboard goes back to the game
+        run: python -X utf8 tests/keyboard.py
+
       - uses: actions/upload-artifact@v7
         with:
           name: installer

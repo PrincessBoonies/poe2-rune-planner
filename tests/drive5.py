@@ -4,12 +4,6 @@ import drive
 p=Planner([shot(n) for n in range(84,94)],log=line('MapA',11),more={'RUNE_PLANNER_TEST_FRONT':'1'})
 other=u.CreateWindowExW(0,'Static','Some other program',0x90000000,0,0,300,300,None,None,None,None)
 def front(h): u.SetForegroundWindow(h); time.sleep(.35)
-def free():
-    o=[]
-    for i in range(3):
-        ok=u.RegisterHotKey(None,77,0,0x6F+10+3*int(NAME)+i); o.append(bool(ok))
-        if ok: u.UnregisterHotKey(None,77)
-    return o
 front(other); check('another window in front: all three keys are free',free()==[True]*3,free())
 p.key(1); check('and a read message does nothing',not p.notes())
 front(p.game); check('game in front: the keys belong to the program',free()==[False]*3,free())
